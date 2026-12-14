@@ -82,6 +82,10 @@ async function init() {
   names.forEach(n => { const o = document.createElement('option'); o.textContent = n; o.value = n; sel.appendChild(o); });
   show('doc', 'form');
   size();
+  if (d.pages && d.pages.length) {
+    d.pages.forEach((src, i) => { const im = document.createElement('img'); im.className = 'page'; im.src = src; im.alt = 'עמוד ' + (i + 1) + ' של ההסכם'; $('pages').appendChild(im); });
+    return;
+  }
   const pdf = await pdfjsLib.getDocument({ data: srcBytes.slice() }).promise;
   const W = Math.min(1600, Math.round($('pages').clientWidth * (window.devicePixelRatio || 1)));
   for (let i = 1; i <= pdf.numPages; i++) {
