@@ -129,7 +129,7 @@ function openLead(i){
     h+='<div class="ask"><b>מחכה לאישור שלך:</b> איזו הצעת מחיר לשלוח?'+(r.claudeNote?'<br>'+esc(r.claudeNote):'')+'</div>';
     h+='<div class="btns" id="dec"><button class="btn dark" onclick="askDecide('+i+',\'שלי\')">ההצעה שלי</button><button class="btn goldb" onclick="askDecide('+i+',\'סולאה\')">SOLËA</button></div>';
   }else if(r.status==='אושר לשליחה'){
-    h+='<div class="okmsg">אישרת לשלוח את ההצעה '+(r.quoteType==='סולאה'?'של SOLËA':'שלך')+'. היא תצא בבדיקה הקרובה (9:00, 13:00 או 18:00).</div>';
+    h+='<div class="okmsg">אישרת לשלוח את ההצעה '+(r.quoteType==='סולאה'?'של SOLËA':'שלך')+'. היא תצא תוך שעה לכל היותר.</div>';
   }
   h+=kv([['תאריך',r.eventDate],['מקום',r.place],['מוזמנים',r.guests],['טלפון',r.phone],['מייל',r.email],['מצב',LEAD_ST[r.status]||r.status],['הצעה',r.quoteType],['הערות',String(r.notes||'').replace('[English]','אנגלית')]]);
   h+='<div class="btns">';
