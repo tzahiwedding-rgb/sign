@@ -129,7 +129,9 @@ function openLead(i){
     h+='<div class="ask"><b>מחכה לאישור שלך:</b> איזו הצעת מחיר לשלוח?'+(r.claudeNote?'<br>'+esc(r.claudeNote):'')+'</div>';
     h+='<div class="btns" id="dec"><button class="btn dark" onclick="askDecide('+i+',\'שלי\')">ההצעה שלי</button><button class="btn goldb" onclick="askDecide('+i+',\'סולאה\')">SOLËA</button></div>';
   }else if(r.status==='אושר לשליחה'){
-    h+='<div class="okmsg">אישרת לשלוח את ההצעה '+(r.quoteType==='סולאה'?'של SOLËA':'שלך')+'. היא תצא תוך שעה לכל היותר.</div>';
+    h+='<div class="okmsg">אישרת לשלוח את ההצעה של SOLËA. היא תצא תוך שעה לכל היותר.</div>';
+  }else if(r.status==='נשלחה הצעה'&&r.handledAt){
+    h+='<div class="okmsg">ההצעה '+(r.quoteType==='סולאה'?'של SOLËA':'שלך')+' נשלחה ✓ ('+esc(r.handledAt)+')</div>';
   }
   h+=kv([['תאריך',r.eventDate],['מקום',r.place],['מוזמנים',r.guests],['טלפון',r.phone],['מייל',r.email],['מצב',LEAD_ST[r.status]||r.status],['הצעה',r.quoteType],['הערות',String(r.notes||'').replace('[English]','אנגלית')]]);
   h+='<div class="btns">';
@@ -142,9 +144,9 @@ function askDecide(i,c){
   document.getElementById('dec').outerHTML='<div class="ask" id="dec">לשלוח ל'+esc(D.leads[i].names)+' את ההצעה '+(c==='סולאה'?'של <b>SOLËA</b>':'<b>שלך</b>')+'?<div class="btns" style="margin:10px 0 0"><button class="btn dark" onclick="doDecide('+i+',\''+c+'\')">כן, לשלוח</button><button class="btn" onclick="openLead('+i+')">ביטול</button></div></div>';
 }
 function doDecide(i,c){
-  var el=document.getElementById('dec');el.outerHTML='<div class="okmsg" id="dec">שומר…</div>';
+  var el=document.getElementById('dec');el.outerHTML='<div class="okmsg" id="dec">'+(c==='שלי'?'שולח…':'שומר…')+'</div>';
   fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({type:'decide',k:KEY,leadId:D.leads[i].leadId,choice:c})}).then(function(r){return r.json()}).then(function(d){
-    if(d.ok){D.leads[i].status='אושר לשליחה';D.leads[i].quoteType=c;openLead(i);load()}
+    if(d.ok){D.leads[i].status=d.sent?'נשלחה הצעה':'אושר לשליחה';D.leads[i].quoteType=c;if(d.sent)D.leads[i].handledAt=new Date().toLocaleDateString('he-IL');openLead(i);load()}
     else document.getElementById('dec').outerHTML='<div class="ask" id="dec">לא הצלחתי לשמור. נסה שוב.</div>';
   }).catch(function(){document.getElementById('dec').outerHTML='<div class="ask" id="dec">אין חיבור. נסה שוב.</div>'});
 }
