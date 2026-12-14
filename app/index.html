@@ -124,7 +124,7 @@ function closeS(){document.getElementById('bg').classList.remove('on');document.
 var LEAD_ST={'חדש':'חדש','טיוטה מוכנה':'טיוטה מוכנה','אושר לשליחה':'אישרת, נשלח בבדיקה הקרובה','נשלחה הצעה':'נשלחה הצעה','נשלחה תזכורת':'נשלחה תזכורת'};
 
 function openLead(i){
-  var r=D.leads[i],h='<h3>'+esc(r.names)+'</h3><div class="meta">פנייה מ־'+esc(r.received)+'</div>';
+  var r=D.leads[i],h='<h3>'+esc(r.names)+'</h3><div class="meta">פנייה מ־'+esc(String(r.received).split(' ')[0])+'</div>';
   if(r.status==='חדש'||r.status==='טיוטה מוכנה'){
     h+='<div class="ask"><b>מחכה לאישור שלך:</b> איזו הצעת מחיר לשלוח?'+(r.claudeNote?'<br>'+esc(r.claudeNote):'')+'</div>';
     h+='<div class="btns" id="dec"><button class="btn dark" onclick="askDecide('+i+',\'שלי\')">ההצעה שלי</button><button class="btn goldb" onclick="askDecide('+i+',\'סולאה\')">SOLËA</button></div>';
