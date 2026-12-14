@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>צחי שמש צילום - בואו נכיר</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#ecebe8;color:#1b1b1b;font-family:Arial,"Arial Hebrew",sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:22px 12px 40px}
+.brand{text-align:center;letter-spacing:.35em;font-size:13px;color:#555;margin:6px 0 16px}
+.box{background:#fff;border-radius:12px;padding:20px 18px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+h1{margin:0 0 6px;font-size:26px}
+.sub{margin:0 0 8px;color:#555;line-height:1.5}
+label{display:block;font-weight:700;margin:14px 0 5px}
+input,textarea{width:100%;font:inherit;font-size:17px;padding:11px;border:1px solid #bbb;border-radius:8px;background:#fff}
+textarea{min-height:80px;resize:vertical}
+.row{display:flex;gap:10px}.row>div{flex:1}
+button{width:100%;font:inherit;font-size:18px;font-weight:700;border:0;border-radius:10px;padding:15px;margin-top:20px;background:#1b1b1b;color:#fff;cursor:pointer}
+button:disabled{opacity:.45}
+.err{color:#c0392b;min-height:1.4em;margin-top:8px}
+.done{text-align:center;padding:40px 18px}
+.done h2{font-size:26px}
+.opt{font-weight:400;color:#888}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">TZAHI SHEMESH PHOTOGRAPHY</div>
+  <form class="box" id="f" novalidate>
+    <h1>היי! מזל טוב 🤍</h1>
+    <p class="sub">ממלאים כמה פרטים קטנים, ואני חוזר אליכם עם הצעת מחיר.</p>
+    <label for="names">השמות שלכם</label>
+    <input id="names" placeholder="לדוגמה: נועה ואיתי" required>
+    <div class="row">
+      <div><label for="date">תאריך האירוע</label><input id="date" type="date" required></div>
+      <div><label for="guests">כמות מוזמנים</label><input id="guests" inputmode="numeric" placeholder="250"></div>
+    </div>
+    <label for="place">מקום האירוע</label>
+    <input id="place" placeholder="שם האולם / הגן / המקום">
+    <label for="email">מייל</label>
+    <input id="email" type="email" inputmode="email" autocomplete="email" dir="ltr" required>
+    <label for="phone">טלפון</label>
+    <input id="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr">
+    <label for="notes">משהו שחשוב לכם שאדע <span class="opt">(לא חובה)</span></label>
+    <textarea id="notes"></textarea>
+    <button type="submit" id="go">שליחה</button>
+    <div class="err" id="err"></div>
+  </form>
+  <div class="box done" id="thanks" hidden><h2>תודה! קיבלתי 🙌</h2><p>אחזור אליכם ממש בקרוב עם הצעת מחיר.<br>צחי</p></div>
+</div>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbzkRQ3Pfj7PjJ6b6q36xDgpfZvmjF5CTXAhFWWv8w_GBFBAfb6UzYsD6SfMODVY6VKAQg/exec';
+const $ = id => document.getElementById(id);
+$('f').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const v = id => $(id).value.trim();
+  $('err').textContent = '';
+  if (!v('names')) return $('err').textContent = 'חסרים השמות';
+  if (!v('date')) return $('err').textContent = 'חסר תאריך האירוע';
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email'))) return $('err').textContent = 'המייל לא נראה תקין';
+  const [y, m, d] = v('date').split('-');
+  const body = { type: 'lead', names: v('names'), eventDate: `${+d}.${+m}.${y}`, place: v('place'),
+    guests: v('guests'), email: v('email'), phone: v('phone'), notes: v('notes') };
+  $('go').disabled = true; $('go').textContent = 'שולח...';
+  try {
+    const r = await fetch(API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'error');
+    $('f').hidden = true; $('thanks').hidden = false; window.scrollTo(0, 0);
+  } catch (e) {
+    $('err').textContent = 'משהו השתבש בשליחה, נסו שוב בעוד רגע';
+    $('go').disabled = false; $('go').textContent = 'שליחה';
+  }
+});
+</script>
+</body>
+</html>
