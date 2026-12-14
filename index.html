@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>הסכם עבודה - צחי שמש</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#ecebe8;color:#1b1b1b;font-family:Arial,"Arial Hebrew",sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:14px 10px 40px}
+.page{display:block;width:100%;height:auto;background:#fff;margin:0 0 12px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.skip{display:block;text-align:center;background:#1b1b1b;color:#fff;text-decoration:none;border-radius:10px;padding:13px;margin-bottom:12px;font-weight:700;font-size:17px}
+.box{background:#fff;border-radius:10px;padding:18px;margin-top:6px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.box h2{margin:0 0 10px;font-size:22px}
+label{display:block;font-weight:700;margin:12px 0 4px}
+input[type=text],select{width:100%;font-size:17px;padding:11px;border:1px solid #bbb;border-radius:8px;background:#fff}
+.load{text-align:center;padding:60px 10px;font-size:18px;color:#666}
+.pad{position:relative;border:2px dashed #b9a77a;border-radius:10px;background:#fffdf7;touch-action:none}
+canvas#cv{display:block;width:100%;height:190px}
+.hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#a59870;pointer-events:none;font-size:18px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:14px 0;font-weight:400}
+.chk input{width:24px;height:24px;flex:none;margin-top:2px}
+button{font:inherit;font-size:18px;border:0;border-radius:10px;padding:14px;cursor:pointer}
+.go{width:100%;background:#1b1b1b;color:#fff;font-weight:700}
+.go:disabled{opacity:.45}
+.clr{background:#eee;font-size:15px;padding:8px 14px;margin-top:8px}
+.err{color:#c0392b;min-height:1.4em;margin-top:8px}
+.done{text-align:center;padding:40px 18px}
+.done h2{font-size:28px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="box load" id="loading">טוען את ההסכם...</div>
+  <div class="box done" id="missing" hidden><h2>הקישור לא תקין</h2><p>כדאי לפנות לצחי: 052-690-7169</p></div>
+  <div class="box done" id="signed" hidden><h2>ההסכם כבר נחתם, תודה!</h2><p>נתראה באירוע :)</p></div>
+  <div id="doc" hidden>
+    <a class="skip" href="#form">קראתם? מעבר לחתימה ↓</a>
+    <div id="pages"></div>
+  </div>
+  <div class="box" id="form" hidden>
+    <h2>חתימה על ההסכם</h2>
+    <label for="nm">שם החותם/ת</label>
+    <select id="nm"></select>
+    <label for="idn">מספר ת״ז</label>
+    <input type="text" id="idn" inputmode="numeric" autocomplete="off" maxlength="9">
+    <label>חתימה (עם האצבע)</label>
+    <div class="pad"><canvas id="cv"></canvas><div class="hint" id="hint">חתמו כאן</div></div>
+    <button type="button" class="clr" id="clr">ניקוי</button>
+    <label class="chk"><input type="checkbox" id="ok"> קראתי את ההסכם ואני מאשר/ת את תנאיו</label>
+    <button type="button" class="go" id="go" disabled>אישור וחתימה</button>
+    <div class="err" id="err"></div>
+  </div>
+  <div class="box done" id="thanks" hidden><h2>תודה! ההסכם נחתם 🎉</h2><p>צחי קיבל את ההסכם החתום. כדי לשריין את התאריך נשאר רק להעביר את המקדמה לפי הפרטים בהסכם.</p></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+// השרת: Apps Script בחשבון העסק. הפניות נשלחות בלי עוגיות, ולכן עובד גם עם כמה חשבונות גוגל מחוברים.
+const API = 'https://script.google.com/macros/s/AKfycbzkRQ3Pfj7PjJ6b6q36xDgpfZvmjF5CTXAhFWWv8w_GBFBAfb6UzYsD6SfMODVY6VKAQg/exec';
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const $ = id => document.getElementById(id);
+const id = new URLSearchParams(location.search).get('k') || '';
+let names = [], sigBox = [2,57,680,180,85], srcBytes = null;
+const sel = $('nm'), idn = $('idn');
+const show = (...ids) => { ['loading','missing','signed','doc','form','thanks'].forEach(x => $(x).hidden = !ids.includes(x)); };
+const fromB64 = s => Uint8Array.from(atob(s), ch => ch.charCodeAt(0));
+const b64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); };
+
+async function init() {
+  if (!id) return show('missing');
+  let d;
+  try {
+    const r = await fetch(API + '?api=1&k=' + encodeURIComponent(id), { credentials: 'omit' });
+    d = await r.json();
+  } catch (e) { $('loading').textContent = 'לא הצלחנו לטעון את ההסכם. נסו לרענן את העמוד.'; return; }
+  if (d.state === 'missing') return show('missing');
+  if (d.state === 'signed') return show('signed');
+  names = d.names; sigBox = d.sigBox; srcBytes = fromB64(d.pdf);
+  names.forEach(n => { const o = document.createElement('option'); o.textContent = n; o.value = n; sel.appendChild(o); });
+  show('doc', 'form');
+  size();
+  const pdf = await pdfjsLib.getDocument({ data: srcBytes.slice() }).promise;
+  const W = Math.min(1600, Math.round($('pages').clientWidth * (window.devicePixelRatio || 1)));
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const p = await pdf.getPage(i);
+    const vp = p.getViewport({ scale: W / p.getViewport({ scale: 1 }).width });
+    const c = document.createElement('canvas'); c.className = 'page'; c.width = vp.width; c.height = vp.height;
+    $('pages').appendChild(c);
+    await p.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+  }
+}
+
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  let drawn = false, down = false, last = null;
+  const hint = document.getElementById('hint');
+  const size = () => { const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1; cv.width = r.width * d; cv.height = r.height * d; ctx.setTransform(d,0,0,d,0,0); ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0d1b4c'; drawn = false; hint.hidden = false; check(); };
+  const pt = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  cv.addEventListener('pointerdown', e => { down = true; last = pt(e); cv.setPointerCapture(e.pointerId); e.preventDefault(); });
+  cv.addEventListener('pointermove', e => { if (!down) return; const p = pt(e); ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p; if (!drawn) { drawn = true; hint.hidden = true; check(); } e.preventDefault(); });
+  ['pointerup','pointercancel','pointerleave'].forEach(t => cv.addEventListener(t, () => { down = false; }));
+  document.getElementById('clr').addEventListener('click', () => { ctx.clearRect(0,0,cv.width,cv.height); drawn = false; hint.hidden = false; check(); });
+
+  const ok = document.getElementById('ok'), go = document.getElementById('go'), err = document.getElementById('err');
+  function check() { go.disabled = !(drawn && ok.checked && idn.value.replace(/\D/g,'').length >= 5 && sel.value); }
+  ok.addEventListener('change', check); idn.addEventListener('input', check);
+
+
+  // תמונת החתימה שתודבק בחוזה: שם + ת"ז, החתימה, ותאריך
+  function stampPng() {
+    const W = 720, H = Math.round(W * sigBox[4] / sigBox[3]);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'); g.direction = 'rtl'; g.textAlign = 'right'; g.fillStyle = '#111';
+    const fs = Math.round(H * 0.13);
+    g.font = fs + 'px Arial';
+    g.fillText('חתימת הלקוח: ' + sel.value + ' ת״ז ' + idn.value.replace(/\D/g,''), W - 4, fs + 2);
+    // חותכים את החתימה לגבולות הציור ומגדילים אותה
+    const sd = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+    let x0 = cv.width, y0 = cv.height, x1 = 0, y1 = 0;
+    for (let y = 0; y < cv.height; y += 2) for (let x = 0; x < cv.width; x += 2) {
+      if (sd[(y * cv.width + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+    const pad = 6; x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(cv.width, x1 + pad); y1 = Math.min(cv.height, y1 + pad);
+    const bw = Math.max(1, x1 - x0), bh = Math.max(1, y1 - y0);
+    const top = fs * 1.6, boxH = H - fs * 1.4 - top, boxW = W * 0.9;
+    const k = Math.min(boxH / bh, boxW / bw);
+    g.drawImage(cv, x0, y0, bw, bh, W - bw * k - 4, top + (boxH - bh * k) / 2, bw * k, bh * k);
+    const d = new Date(), p2 = n => String(n).padStart(2,'0');
+    g.font = Math.round(fs * 0.8) + 'px Arial';
+    g.fillText('נחתם דיגיטלית ' + p2(d.getDate()) + '.' + p2(d.getMonth()+1) + '.' + d.getFullYear() + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()), W - 4, H - 6);
+    return c.toDataURL('image/png');
+  }
+
+
+  go.addEventListener('click', async () => {
+    go.disabled = true; go.textContent = 'שולח...'; err.textContent = '';
+    try {
+      const doc = await PDFLib.PDFDocument.load(srcBytes.slice());
+      const img = await doc.embedPng(stampPng());
+      const page = doc.getPage(sigBox[0]);
+      const ph = page.getHeight();
+      page.drawImage(img, { x: sigBox[1], y: ph - sigBox[2] - sigBox[4], width: sigBox[3], height: sigBox[4] });
+      const out = await doc.save();
+      const r = await fetch(API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ k: id, name: sel.value, idNo: idn.value, pdf: b64(out) }) });
+      const res = await r.json();
+      if (!res.ok) throw new Error(res.error || 'משהו השתבש, נסו שוב');
+      show('thanks'); window.scrollTo(0,0);
+    } catch (e) {
+      err.textContent = (e && e.message) || 'משהו השתבש, נסו שוב';
+      go.textContent = 'אישור וחתימה'; check();
+    }
+  });
+  window.addEventListener('resize', () => { if (!drawn && !$('form').hidden) size(); });
+init();
+</script>
+</body>
+</html>
