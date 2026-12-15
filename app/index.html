@@ -174,7 +174,7 @@ function openEv(i){
 
 var BIZ=(function(){try{return localStorage.getItem('biz')||'שלי'}catch(e){return 'שלי'}})(),LAST=null;
 function setBiz(b){BIZ=b;try{localStorage.setItem('biz',b)}catch(e){}if(LAST)render(LAST);window.scrollTo(0,0)}
-function isSol(x){return /סולאה|solea/i.test(x||'')}
+function isSol(x){return /סולאה|sol[eë]a/i.test(x||'')}
 function leadBiz(r){var open=r.status==='חדש'||r.status==='טיוטה מוכנה';if(open)return 'both';return isSol(r.quoteType)?'סולאה':'שלי'}
 function render(d){
   LAST=d;var mine=BIZ!=='סולאה';
