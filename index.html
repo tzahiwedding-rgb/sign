@@ -62,6 +62,26 @@ button{font:inherit;font-size:18px;border:0;border-radius:10px;padding:14px;curs
 const API = 'https://script.google.com/macros/s/AKfycbzkRQ3Pfj7PjJ6b6q36xDgpfZvmjF5CTXAhFWWv8w_GBFBAfb6UzYsD6SfMODVY6VKAQg/exec';
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 const $ = id => document.getElementById(id);
+const EN = new URLSearchParams(location.search).get('lang') === 'en';
+const T = (he, en) => EN ? en : he;
+if (EN) {
+  document.documentElement.dir = 'ltr'; document.documentElement.lang = 'en';
+  document.title = 'Photography agreement - Tzahi Shemesh';
+  const set = (sel, txt) => { const e = document.querySelector(sel); if (e) e.textContent = txt; };
+  set('#loading', 'Loading the agreement...');
+  set('#missing h2', 'This link is not valid'); set('#missing p', 'Please contact Tzahi: +972-52-690-7169');
+  set('#signed h2', 'The agreement is already signed, thank you!'); set('#signed p', 'See you at the wedding :)');
+  set('.skip', 'Done reading? Go to signing ↓');
+  set('#form h2', 'Sign the agreement');
+  set('label[for=nm]', 'Name of signer'); set('label[for=idn]', 'ID / passport number');
+  document.querySelectorAll('#form label')[2].textContent = 'Signature (with your finger)';
+  set('#hint', 'Sign here'); set('#clr', 'Clear');
+  const chk = document.querySelector('label.chk'); chk.lastChild.textContent = ' I have read the agreement and accept its terms';
+  set('#go', 'Confirm and sign');
+  set('#thanks h2', 'Thank you! The agreement is signed 🎉');
+  set('#thanks p', 'Tzahi received the signed agreement. To lock in your date, all that is left is the deposit, as detailed in the agreement.');
+  const idEl = document.getElementById('idn'); idEl.setAttribute('inputmode', 'text'); idEl.maxLength = 20;
+}
 const id = new URLSearchParams(location.search).get('k') || '';
 let names = [], sigBox = [2,57,680,180,85], srcBytes = null;
 const sel = $('nm'), idn = $('idn');
@@ -75,7 +95,7 @@ async function init() {
   try {
     const r = await fetch(API + '?api=1&k=' + encodeURIComponent(id), { credentials: 'omit' });
     d = await r.json();
-  } catch (e) { $('loading').textContent = 'לא הצלחנו לטעון את ההסכם. נסו לרענן את העמוד.'; return; }
+  } catch (e) { $('loading').textContent = T('לא הצלחנו לטעון את ההסכם. נסו לרענן את העמוד.', 'We could not load the agreement. Please refresh the page.'); return; }
   if (d.state === 'missing') return show('missing');
   if (d.state === 'signed') return show('signed');
   names = d.names; sigBox = d.sigBox; srcBytes = fromB64(d.pdf);
@@ -83,7 +103,7 @@ async function init() {
   show('doc', 'form');
   size();
   if (d.pages && d.pages.length) {
-    d.pages.forEach((src, i) => { const im = document.createElement('img'); im.className = 'page'; im.src = src; im.alt = 'עמוד ' + (i + 1) + ' של ההסכם'; $('pages').appendChild(im); });
+    d.pages.forEach((src, i) => { const im = document.createElement('img'); im.className = 'page'; im.src = src; im.alt = T('עמוד ' + (i + 1) + ' של ההסכם', 'Page ' + (i + 1) + ' of the agreement'); $('pages').appendChild(im); });
     return;
   }
   const pdf = await pdfjsLib.getDocument({ data: srcBytes.slice() }).promise;
@@ -108,7 +128,7 @@ async function init() {
   document.getElementById('clr').addEventListener('click', () => { ctx.clearRect(0,0,cv.width,cv.height); drawn = false; hint.hidden = false; check(); });
 
   const ok = document.getElementById('ok'), go = document.getElementById('go'), err = document.getElementById('err');
-  function check() { go.disabled = !(drawn && ok.checked && idn.value.replace(/\D/g,'').length >= 5 && sel.value); }
+  function check() { go.disabled = !(drawn && ok.checked && (EN ? idn.value.replace(/[^0-9A-Za-z]/g,'') : idn.value.replace(/\D/g,'')).length >= 5 && sel.value); }
   ok.addEventListener('change', check); idn.addEventListener('input', check);
 
 
@@ -116,10 +136,11 @@ async function init() {
   function stampPng() {
     const W = 720, H = Math.round(W * sigBox[4] / sigBox[3]);
     const c = document.createElement('canvas'); c.width = W; c.height = H;
-    const g = c.getContext('2d'); g.direction = 'rtl'; g.textAlign = 'right'; g.fillStyle = '#111';
+    const g = c.getContext('2d'); g.direction = EN ? 'ltr' : 'rtl'; g.textAlign = EN ? 'left' : 'right'; g.fillStyle = '#111';
+    const tx = EN ? 4 : W - 4;
     const fs = Math.round(H * 0.13);
     g.font = fs + 'px Arial';
-    g.fillText('חתימת הלקוח: ' + sel.value + ' ת״ז ' + idn.value.replace(/\D/g,''), W - 4, fs + 2);
+    g.fillText(EN ? 'Client signature: ' + sel.value + ', ID ' + idn.value.replace(/[^0-9A-Za-z]/g,'') : 'חתימת הלקוח: ' + sel.value + ' ת״ז ' + idn.value.replace(/\D/g,''), tx, fs + 2);
     // חותכים את החתימה לגבולות הציור ומגדילים אותה
     const sd = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
     let x0 = cv.width, y0 = cv.height, x1 = 0, y1 = 0;
@@ -130,16 +151,16 @@ async function init() {
     const bw = Math.max(1, x1 - x0), bh = Math.max(1, y1 - y0);
     const top = fs * 1.6, boxH = H - fs * 1.4 - top, boxW = W * 0.9;
     const k = Math.min(boxH / bh, boxW / bw);
-    g.drawImage(cv, x0, y0, bw, bh, W - bw * k - 4, top + (boxH - bh * k) / 2, bw * k, bh * k);
+    g.drawImage(cv, x0, y0, bw, bh, EN ? 4 : W - bw * k - 4, top + (boxH - bh * k) / 2, bw * k, bh * k);
     const d = new Date(), p2 = n => String(n).padStart(2,'0');
     g.font = Math.round(fs * 0.8) + 'px Arial';
-    g.fillText('נחתם דיגיטלית ' + p2(d.getDate()) + '.' + p2(d.getMonth()+1) + '.' + d.getFullYear() + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()), W - 4, H - 6);
+    g.fillText(T('נחתם דיגיטלית ', 'Digitally signed ') + p2(d.getDate()) + '.' + p2(d.getMonth()+1) + '.' + d.getFullYear() + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()), tx, H - 6);
     return c.toDataURL('image/png');
   }
 
 
   go.addEventListener('click', async () => {
-    go.disabled = true; go.textContent = 'שולח...'; err.textContent = '';
+    go.disabled = true; go.textContent = T('שולח...', 'Sending...'); err.textContent = '';
     try {
       const doc = await PDFLib.PDFDocument.load(srcBytes.slice());
       const img = await doc.embedPng(stampPng());
@@ -150,11 +171,11 @@ async function init() {
       const r = await fetch(API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ k: id, name: sel.value, idNo: idn.value, pdf: b64(out) }) });
       const res = await r.json();
-      if (!res.ok) throw new Error(res.error || 'משהו השתבש, נסו שוב');
+      if (!res.ok) throw new Error(res.error || T('משהו השתבש, נסו שוב', 'Something went wrong, please try again'));
       show('thanks'); window.scrollTo(0,0);
     } catch (e) {
-      err.textContent = (e && e.message) || 'משהו השתבש, נסו שוב';
-      go.textContent = 'אישור וחתימה'; check();
+      err.textContent = (e && e.message) || T('משהו השתבש, נסו שוב', 'Something went wrong, please try again');
+      go.textContent = T('אישור וחתימה', 'Confirm and sign'); check();
     }
   });
   window.addEventListener('resize', () => { if (!drawn && !$('form').hidden) size(); });
