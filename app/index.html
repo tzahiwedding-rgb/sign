@@ -25,6 +25,7 @@ header h1{font-family:Cinzel,serif;font-weight:500;letter-spacing:3px;font-size:
 header .sub{font-size:13px;color:var(--mute)}
 .biz{display:flex;gap:6px;margin:12px 0 4px}.biz button{flex:1;padding:10px;border-radius:22px;border:1px solid var(--line);background:#fff;font:inherit;font-size:14px;color:var(--mute);cursor:pointer}.biz button.on{background:#222;color:#fff;border-color:#222}
 .newstrip{margin:8px 0 6px}.newstrip h2{margin-top:6px}
+.row.mon{cursor:default;background:#f6f3ee;font-weight:600;font-size:13px;padding:7px 14px;color:var(--gold)}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 18px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}
 .tile b{display:block;font-size:24px;font-weight:500}
@@ -110,11 +111,17 @@ function dateBox(d){return '<div class="date"><b>'+(d?d.getDate():'')+'</b><span
 function isTest(r){return [r.status,r.crmDone,r.contractReminderAt].indexOf('טסט')>-1}
 function names(s){return String(s||'').replace('|',' ו')}
 function days(d){var t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/864e5)}
+var HEB_MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+function dayBox(d){return '<div class="date"><b>'+(d?d.getDate():'')+'</b><span>'+(d?'יום '+HEB_DAYS[d.getDay()]:'')+'</span></div>'}
+// items: [{d:Date|null, html:fn(box)}] already sorted; returns rows with month headers
+function byMonth(items){var out=[],last=null;items.forEach(function(it){var k=it.d?it.d.getFullYear()*12+it.d.getMonth():-1;if(k!==last){out.push('<div class="row mon">'+(it.d?HEB_MONTHS[it.d.getMonth()]+' '+it.d.getFullYear():'בלי תאריך')+'</div>');last=k}out.push(it.html(dayBox(it.d)))});return out}
+function chrono(a,b){var x=a.d?+a.d:9e15,y=b.d?+b.d:9e15;return x-y}
 function list(rows,empty,limit){
   if(!rows.length)return '<div class="list"><div class="empty">'+empty+'</div></div>';
-  var id='l'+Math.random().toString(36).slice(2,7),h='<div class="list" id="'+id+'">';
-  rows.forEach(function(r,i){h+=r.replace('class="row','class="row'+(limit&&i>=limit?' hid':''))});
-  if(limit&&rows.length>limit)h+='<button class="more" onclick="var l=document.getElementById(\''+id+'\');[].forEach.call(l.querySelectorAll(\'.hid\'),function(e){e.style.display=\'\'});this.remove()">הצג עוד '+(rows.length-limit)+'</button>';
+  var id='l'+Math.random().toString(36).slice(2,7),h='<div class="list" id="'+id+'">',n=0,total=0;
+  rows.forEach(function(r){if(r.indexOf('row mon')<0)total++});
+  rows.forEach(function(r){var mon=r.indexOf('row mon')>-1,hide=limit&&n>=limit;if(!mon)n++;h+=r.replace('class="row','class="row'+(hide?' hid':''))});
+  if(limit&&total>limit)h+='<button class="more" onclick="var l=document.getElementById(\''+id+'\');[].forEach.call(l.querySelectorAll(\'.hid\'),function(e){e.style.display=\'\'});this.remove()">הצג עוד '+(total-limit)+'</button>';
   return h+'</div>'}
 
 var D={leads:[],cons:[],evs:[]};
@@ -182,7 +189,7 @@ function render(d){
   var allL=(d.leads||[]).filter(function(r){return !isTest(r)&&r.names}).reverse();
   var openL=allL.filter(function(r){return leadBiz(r)==='both'});
   D.leads=openL.concat(allL.filter(function(r){var b=leadBiz(r);return b!=='both'&&(b==='סולאה')!==mine}));
-  D.cons=(d.contracts||[]).filter(function(r){return !isTest(r)&&r.names&&isSol((r.template||'')+' '+(r.created||''))!==mine}).sort(function(a,b){var sa=a.status==='נחתם'?1:0,sb=b.status==='נחתם'?1:0;if(sa!==sb)return sa-sb;return (parseD(a.eventDate)||0)-(parseD(b.eventDate)||0)});
+  D.cons=(d.contracts||[]).filter(function(r){return !isTest(r)&&r.names&&isSol((r.template||'')+' '+(r.created||''))!==mine}).map(function(r){r.d=parseD(r.eventDate);return r}).sort(chrono);
   D.evs=(d.events||[]).map(function(e){e.d=parseD(e.date);return e}).filter(function(e){return e.d&&days(e.d)>=0&&isSol(e.business)!==mine}).sort(function(a,b){return a.d-b.d});
   var leads=D.leads,cons=D.cons,evs=D.evs;
   var nOpen=openL.length,bizLeads=leads.slice(nOpen);
@@ -193,20 +200,17 @@ function render(d){
   var strip=openL.map(function(r,i){return '<div class="row" onclick="openLead('+i+')"><span class="dot"></span><div class="main"><div class="t">'+esc(r.names)+'</div><div class="d">'+esc(r.eventDate)+' · '+esc(r.place)+' · '+esc(r.guests)+' מוזמנים'+(r.claudeNote?' · '+esc(r.claudeNote):'')+'</div></div><span class="tag red">לבחור עסק</span><span class="arrow">‹</span></div>'});
   cons.forEach(function(r,i){if(r.status==='נחתם'&&!r.crmDone)todo.push('<div class="row" onclick="openCon('+i+')"><span class="dot"></span><div class="main"><div class="t">חוזה נחתם: '+esc(names(r.names))+'</div><div class="d">יומן, צלם שני וטבלה מחכים לאישור שלך</div></div><span class="tag red">לאשר</span><span class="arrow">‹</span></div>')});
 
-  var leadRows=bizLeads.map(function(r,j){var i=j+nOpen;
-    var st=(r.status==='חדש'||r.status==='טיוטה מוכנה')?'<span class="tag red">חדש</span>':r.status==='אושר לשליחה'?'<span class="tag gold">אישרת</span>':'<span class="tag '+(r.quoteType?'green':'')+'">'+esc(r.quoteType?('נשלחה '+r.quoteType):r.status)+'</span>';
-    return '<div class="row" onclick="openLead('+i+')">'+dateBox(parseD(r.eventDate))+'<div class="main"><div class="t">'+esc(r.names)+'</div><div class="d">'+esc(r.place)+' · '+esc(r.guests)+' מוזמנים · פנו '+esc(String(r.received).split(' ')[0])+'</div></div>'+st+'<span class="arrow">‹</span></div>'});
+  var leadRows=byMonth(bizLeads.map(function(r,j){return {d:parseD(r.eventDate),i:j+nOpen,r:r}}).sort(chrono).map(function(o){var r=o.r,i=o.i;return {d:o.d,html:function(box){
+    var st=r.status==='אושר לשליחה'?'<span class="tag gold">אישרת</span>':'<span class="tag '+(r.quoteType?'green':'')+'">'+esc(r.quoteType?('נשלחה '+(isSol(r.quoteType)?'SOLËA':'הצעה')):r.status)+'</span>';
+    return '<div class="row" onclick="openLead('+i+')">'+box+'<div class="main"><div class="t">'+esc(r.names)+'</div><div class="d">'+esc(r.place)+' · '+esc(r.guests)+' מוזמנים · פנו '+esc(String(r.received).split(' ')[0])+'</div></div>'+st+'<span class="arrow">‹</span></div>'}}}));
 
-  var chkRows=[];cons.forEach(function(r,i){if(r.status==='לבדוק')chkRows.push('<div class="row" onclick="openCon('+i+')">'+dateBox(parseD(r.eventDate))+'<div class="main"><div class="t">'+esc(names(r.names))+'</div><div class="d">'+esc(r.place)+(r.total?' · ₪'+Number(r.total).toLocaleString('he-IL'):'')+'</div></div><span class="tag red">לבדוק</span><span class="arrow">‹</span></div>')});
-  var conRows=[];cons.forEach(function(r,i){if(r.status==='לבדוק')return;conRows.push((function(){
-    var signed=r.status==='נחתם';
-    var tag=signed?'<span class="tag green">נחתם</span>':'<span class="tag gold">ממתין לחתימה</span>';
-    return '<div class="row" onclick="openCon('+i+')">'+dateBox(parseD(r.eventDate))+'<div class="main"><div class="t">'+esc(names(r.names))+'</div><div class="d">'+esc(r.place)+(r.total?' · ₪'+Number(r.total).toLocaleString('he-IL'):'')+'</div></div>'+tag+'<span class="arrow">‹</span></div>'})())});
+  function conRow(r,i,tag){return {d:r.d,html:function(box){return '<div class="row" onclick="openCon('+i+')">'+box+'<div class="main"><div class="t">'+esc(names(r.names))+'</div><div class="d">'+esc(r.place)+(r.total?' · ₪'+Number(r.total).toLocaleString('he-IL'):'')+'</div></div>'+tag+'<span class="arrow">‹</span></div>'}}}
+  var chkI=[],conI=[];cons.forEach(function(r,i){if(r.status==='לבדוק')chkI.push(conRow(r,i,'<span class="tag red">לבדוק</span>'));else conI.push(conRow(r,i,r.status==='נחתם'?'<span class="tag green">נחתם</span>':'<span class="tag gold">ממתין לחתימה</span>'))});
+  var chkRows=byMonth(chkI),conRows=byMonth(conI);
 
-  var evRows=evs.map(function(e,i){
+  var evRows=byMonth(evs.map(function(e,i){return {d:e.d,html:function(box){
     var n=days(e.d),when=n===0?'היום':n===1?'מחר':'בעוד '+n+' ימים';
-    var tag=e.business==='סולאה'?'<span class="tag gold">SOLËA</span>':'<span class="tag">'+when+'</span>';
-    return '<div class="row" onclick="openEv('+i+')">'+dateBox(e.d)+'<div class="main"><div class="t">'+esc(e.title)+'</div><div class="d">'+esc(e.place||'')+(e.details?' · '+esc(e.details):'')+'</div></div>'+tag+'<span class="arrow">‹</span></div>'});
+    return '<div class="row" onclick="openEv('+i+')">'+box+'<div class="main"><div class="t">'+esc(e.title)+'</div><div class="d">'+esc(e.place||'')+(e.details?' · '+esc(e.details):'')+'</div></div><span class="tag">'+when+'</span><span class="arrow">‹</span></div>'}}}));
 
   var h=(strip.length?'<div class="newstrip"><h2>פניות חדשות · לבחור עסק<small>'+strip.length+'</small></h2><div class="todo">'+strip.join('')+'</div></div>':'')+'<div class="biz"><button class="'+(mine?'on':'')+'" onclick="setBiz(\'שלי\')">צחי שמש</button><button class="'+(mine?'':'on')+'" onclick="setBiz(\'סולאה\')">SOLËA</button></div><div class="tiles">'+
     '<div class="tile"><b>'+bizLeads.length+'</b><span>פניות</span></div>'+
@@ -216,8 +220,8 @@ function render(d){
   h+='<h2>מחכה לך<small>'+(todo.length?todo.length+' דברים':'')+'</small></h2><div class="todo">'+list(todo,'הכל מטופל ✓')+'</div>';
   h+='<h2>חתונות קרובות</h2>'+list(evRows,'אין חתונות קרובות',8);
   h+='<h2>פניות<small>'+bizLeads.length+'</small></h2>'+list(leadRows,'עוד אין פניות',6);
-  if(chkRows.length)h+='<h2>לבדוק<small>'+chkRows.length+'</small></h2>'+list(chkRows,'');
-  h+='<h2>חוזים<small>'+conRows.length+'</small></h2>'+list(conRows,'עוד אין חוזים',6);
+  if(chkRows.length)h+='<h2>לבדוק<small>'+chkI.length+'</small></h2>'+list(chkRows,'');
+  h+='<h2>חוזים<small>'+conI.length+'</small></h2>'+list(conRows,'עוד אין חוזים',6);
   document.getElementById('app').innerHTML=h;
   [].forEach.call(document.querySelectorAll('.hid'),function(e){e.style.display='none'});
   document.getElementById('upd').textContent='עודכן '+new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
