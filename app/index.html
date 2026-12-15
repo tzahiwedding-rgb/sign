@@ -173,7 +173,7 @@ function openEv(i){
 
 function render(d){
   D.leads=(d.leads||[]).filter(function(r){return !isTest(r)&&r.names}).reverse();
-  D.cons=(d.contracts||[]).filter(function(r){return !isTest(r)&&r.names}).reverse();
+  D.cons=(d.contracts||[]).filter(function(r){return !isTest(r)&&r.names}).sort(function(a,b){var sa=a.status==='נחתם'?1:0,sb=b.status==='נחתם'?1:0;if(sa!==sb)return sa-sb;return (parseD(a.eventDate)||0)-(parseD(b.eventDate)||0)});
   D.evs=(d.events||[]).map(function(e){e.d=parseD(e.date);return e}).filter(function(e){return e.d&&days(e.d)>=0}).sort(function(a,b){return a.d-b.d});
   var leads=D.leads,cons=D.cons,evs=D.evs;
   var newLeads=leads.filter(function(r){return r.status==='חדש'||r.status==='טיוטה מוכנה'});
@@ -190,7 +190,7 @@ function render(d){
 
   var conRows=cons.map(function(r,i){
     var signed=r.status==='נחתם';
-    var tag=signed?'<span class="tag green">נחתם</span>':'<span class="tag gold">ממתין לחתימה</span>';
+    var tag=signed?(r.template==='סולאה'?'<span class="tag gold">SOLËA</span>':'<span class="tag green">נחתם</span>'):'<span class="tag gold">ממתין לחתימה</span>';
     return '<div class="row" onclick="openCon('+i+')">'+dateBox(parseD(r.eventDate))+'<div class="main"><div class="t">'+esc(names(r.names))+'</div><div class="d">'+esc(r.place)+(r.total?' · ₪'+Number(r.total).toLocaleString('he-IL'):'')+'</div></div>'+tag+'<span class="arrow">‹</span></div>'});
 
   var evRows=evs.map(function(e,i){
