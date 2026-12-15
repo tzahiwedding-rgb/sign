@@ -189,9 +189,9 @@ function render(d){
     return '<div class="row" onclick="openLead('+i+')">'+dateBox(parseD(r.eventDate))+'<div class="main"><div class="t">'+esc(r.names)+'</div><div class="d">'+esc(r.place)+' · '+esc(r.guests)+' מוזמנים · פנו '+esc(String(r.received).split(' ')[0])+'</div></div>'+st+'<span class="arrow">‹</span></div>'});
 
   var chkRows=[];cons.forEach(function(r,i){if(r.status==='לבדוק')chkRows.push('<div class="row" onclick="openCon('+i+')">'+dateBox(parseD(r.eventDate))+'<div class="main"><div class="t">'+esc(names(r.names))+'</div><div class="d">'+esc(r.place)+(r.total?' · ₪'+Number(r.total).toLocaleString('he-IL'):'')+'</div></div><span class="tag red">לבדוק</span><span class="arrow">‹</span></div>')});
-  var conRows=[];cons.forEach(function(r,i){if(r.status==='לבדוק')return;conRows.push((function(){
+  var conRows=[],solRows=[];cons.forEach(function(r,i){if(r.status==='לבדוק')return;(/סולאה|solea/i.test(r.template||'')?solRows:conRows).push((function(){
     var signed=r.status==='נחתם';
-    var tag=signed?(r.template==='סולאה'?'<span class="tag gold">SOLËA</span>':'<span class="tag green">נחתם</span>'):'<span class="tag gold">ממתין לחתימה</span>';
+    var tag=signed?'<span class="tag green">נחתם</span>':'<span class="tag gold">ממתין לחתימה</span>';
     return '<div class="row" onclick="openCon('+i+')">'+dateBox(parseD(r.eventDate))+'<div class="main"><div class="t">'+esc(names(r.names))+'</div><div class="d">'+esc(r.place)+(r.total?' · ₪'+Number(r.total).toLocaleString('he-IL'):'')+'</div></div>'+tag+'<span class="arrow">‹</span></div>'})())});
 
   var evRows=evs.map(function(e,i){
@@ -208,7 +208,8 @@ function render(d){
   h+='<h2>חתונות קרובות</h2>'+list(evRows,'אין חתונות קרובות',8);
   h+='<h2>פניות<small>'+leads.length+'</small></h2>'+list(leadRows,'עוד אין פניות',6);
   if(chkRows.length)h+='<h2>לבדוק<small>'+chkRows.length+'</small></h2>'+list(chkRows,'');
-  h+='<h2>חוזים<small>'+conRows.length+'</small></h2>'+list(conRows,'עוד אין חוזים',6);
+  h+='<h2>חוזים · צחי שמש<small>'+conRows.length+'</small></h2>'+list(conRows,'עוד אין חוזים',6);
+  h+='<h2>חוזים · SOLËA<small>'+solRows.length+'</small></h2>'+list(solRows,'עוד אין חוזים',6);
   document.getElementById('app').innerHTML=h;
   [].forEach.call(document.querySelectorAll('.hid'),function(e){e.style.display='none'});
   document.getElementById('upd').textContent='עודכן '+new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
