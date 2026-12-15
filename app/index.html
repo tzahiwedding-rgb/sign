@@ -179,7 +179,7 @@ function leadBiz(r){var open=r.status==='חדש'||r.status==='טיוטה מוכ�
 function render(d){
   LAST=d;var mine=BIZ!=='סולאה';
   D.leads=(d.leads||[]).filter(function(r){var b=leadBiz(r);return !isTest(r)&&r.names&&(b==='both'||(b==='סולאה')!==mine)}).reverse();
-  D.cons=(d.contracts||[]).filter(function(r){return !isTest(r)&&r.names&&isSol(r.template)!==mine}).sort(function(a,b){var sa=a.status==='נחתם'?1:0,sb=b.status==='נחתם'?1:0;if(sa!==sb)return sa-sb;return (parseD(a.eventDate)||0)-(parseD(b.eventDate)||0)});
+  D.cons=(d.contracts||[]).filter(function(r){return !isTest(r)&&r.names&&isSol((r.template||'')+' '+(r.created||''))!==mine}).sort(function(a,b){var sa=a.status==='נחתם'?1:0,sb=b.status==='נחתם'?1:0;if(sa!==sb)return sa-sb;return (parseD(a.eventDate)||0)-(parseD(b.eventDate)||0)});
   D.evs=(d.events||[]).map(function(e){e.d=parseD(e.date);return e}).filter(function(e){return e.d&&days(e.d)>=0&&isSol(e.business)!==mine}).sort(function(a,b){return a.d-b.d});
   var leads=D.leads,cons=D.cons,evs=D.evs;
   var newLeads=leads.filter(function(r){return r.status==='חדש'||r.status==='טיוטה מוכנה'});
