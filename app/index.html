@@ -24,6 +24,7 @@ header img{width:78px}
 header h1{font-family:Cinzel,serif;font-weight:500;letter-spacing:3px;font-size:15px;margin:6px 0 2px;color:var(--gold)}
 header .sub{font-size:13px;color:var(--mute)}
 .biz{display:flex;gap:6px;margin:12px 0 4px}.biz button{flex:1;padding:10px;border-radius:22px;border:1px solid var(--line);background:#fff;font:inherit;font-size:14px;color:var(--mute);cursor:pointer}.biz button.on{background:#222;color:#fff;border-color:#222}
+.newstrip{margin:8px 0 6px}.newstrip h2{margin-top:6px}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 18px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}
 .tile b{display:block;font-size:24px;font-weight:500}
@@ -178,19 +179,21 @@ function isSol(x){return /סולאה|sol[eë]a/i.test(x||'')}
 function leadBiz(r){var open=r.status==='חדש'||r.status==='טיוטה מוכנה';if(open)return 'both';return isSol(r.quoteType)?'סולאה':'שלי'}
 function render(d){
   LAST=d;var mine=BIZ!=='סולאה';
-  D.leads=(d.leads||[]).filter(function(r){var b=leadBiz(r);return !isTest(r)&&r.names&&(b==='both'||(b==='סולאה')!==mine)}).reverse();
+  var allL=(d.leads||[]).filter(function(r){return !isTest(r)&&r.names}).reverse();
+  var openL=allL.filter(function(r){return leadBiz(r)==='both'});
+  D.leads=openL.concat(allL.filter(function(r){var b=leadBiz(r);return b!=='both'&&(b==='סולאה')!==mine}));
   D.cons=(d.contracts||[]).filter(function(r){return !isTest(r)&&r.names&&isSol((r.template||'')+' '+(r.created||''))!==mine}).sort(function(a,b){var sa=a.status==='נחתם'?1:0,sb=b.status==='נחתם'?1:0;if(sa!==sb)return sa-sb;return (parseD(a.eventDate)||0)-(parseD(b.eventDate)||0)});
   D.evs=(d.events||[]).map(function(e){e.d=parseD(e.date);return e}).filter(function(e){return e.d&&days(e.d)>=0&&isSol(e.business)!==mine}).sort(function(a,b){return a.d-b.d});
   var leads=D.leads,cons=D.cons,evs=D.evs;
-  var newLeads=leads.filter(function(r){return r.status==='חדש'||r.status==='טיוטה מוכנה'});
+  var nOpen=openL.length,bizLeads=leads.slice(nOpen);
   var unsigned=cons.filter(function(r){return r.status!=='נחתם'&&r.status!=='לבדוק'});
   var in30=evs.filter(function(e){return days(e.d)<=30});
 
   var todo=[];
-  leads.forEach(function(r,i){if(r.status==='חדש'||r.status==='טיוטה מוכנה')todo.push('<div class="row" onclick="openLead('+i+')"><span class="dot"></span><div class="main"><div class="t">פנייה חדשה: '+esc(r.names)+'</div><div class="d">'+esc(r.eventDate)+' · '+esc(r.place)+' · '+esc(r.guests)+' מוזמנים</div></div><span class="tag red">לבחור הצעה</span><span class="arrow">‹</span></div>')});
+  var strip=openL.map(function(r,i){return '<div class="row" onclick="openLead('+i+')"><span class="dot"></span><div class="main"><div class="t">'+esc(r.names)+'</div><div class="d">'+esc(r.eventDate)+' · '+esc(r.place)+' · '+esc(r.guests)+' מוזמנים'+(r.claudeNote?' · '+esc(r.claudeNote):'')+'</div></div><span class="tag red">לבחור עסק</span><span class="arrow">‹</span></div>'});
   cons.forEach(function(r,i){if(r.status==='נחתם'&&!r.crmDone)todo.push('<div class="row" onclick="openCon('+i+')"><span class="dot"></span><div class="main"><div class="t">חוזה נחתם: '+esc(names(r.names))+'</div><div class="d">יומן, צלם שני וטבלה מחכים לאישור שלך</div></div><span class="tag red">לאשר</span><span class="arrow">‹</span></div>')});
 
-  var leadRows=leads.map(function(r,i){
+  var leadRows=bizLeads.map(function(r,j){var i=j+nOpen;
     var st=(r.status==='חדש'||r.status==='טיוטה מוכנה')?'<span class="tag red">חדש</span>':r.status==='אושר לשליחה'?'<span class="tag gold">אישרת</span>':'<span class="tag '+(r.quoteType?'green':'')+'">'+esc(r.quoteType?('נשלחה '+r.quoteType):r.status)+'</span>';
     return '<div class="row" onclick="openLead('+i+')">'+dateBox(parseD(r.eventDate))+'<div class="main"><div class="t">'+esc(r.names)+'</div><div class="d">'+esc(r.place)+' · '+esc(r.guests)+' מוזמנים · פנו '+esc(String(r.received).split(' ')[0])+'</div></div>'+st+'<span class="arrow">‹</span></div>'});
 
@@ -205,14 +208,14 @@ function render(d){
     var tag=e.business==='סולאה'?'<span class="tag gold">SOLËA</span>':'<span class="tag">'+when+'</span>';
     return '<div class="row" onclick="openEv('+i+')">'+dateBox(e.d)+'<div class="main"><div class="t">'+esc(e.title)+'</div><div class="d">'+esc(e.place||'')+(e.details?' · '+esc(e.details):'')+'</div></div>'+tag+'<span class="arrow">‹</span></div>'});
 
-  var h='<div class="biz"><button class="'+(mine?'on':'')+'" onclick="setBiz(\'שלי\')">צחי שמש</button><button class="'+(mine?'':'on')+'" onclick="setBiz(\'סולאה\')">SOLËA</button></div><div class="tiles">'+
-    '<div class="tile"><b>'+newLeads.length+'</b><span>פניות חדשות</span></div>'+
+  var h=(strip.length?'<div class="newstrip"><h2>פניות חדשות · לבחור עסק<small>'+strip.length+'</small></h2><div class="todo">'+strip.join('')+'</div></div>':'')+'<div class="biz"><button class="'+(mine?'on':'')+'" onclick="setBiz(\'שלי\')">צחי שמש</button><button class="'+(mine?'':'on')+'" onclick="setBiz(\'סולאה\')">SOLËA</button></div><div class="tiles">'+
+    '<div class="tile"><b>'+bizLeads.length+'</b><span>פניות</span></div>'+
     '<div class="tile"><b>'+unsigned.length+'</b><span>ממתינים לחתימה</span></div>'+
     '<div class="tile"><b>'+cons.filter(function(r){return r.status==='נחתם'}).length+'</b><span>חוזים חתומים</span></div>'+
     '<div class="tile"><b>'+in30.length+'</b><span>חתונות ב-30 יום</span></div></div>';
   h+='<h2>מחכה לך<small>'+(todo.length?todo.length+' דברים':'')+'</small></h2><div class="todo">'+list(todo,'הכל מטופל ✓')+'</div>';
   h+='<h2>חתונות קרובות</h2>'+list(evRows,'אין חתונות קרובות',8);
-  h+='<h2>פניות<small>'+leads.length+'</small></h2>'+list(leadRows,'עוד אין פניות',6);
+  h+='<h2>פניות<small>'+bizLeads.length+'</small></h2>'+list(leadRows,'עוד אין פניות',6);
   if(chkRows.length)h+='<h2>לבדוק<small>'+chkRows.length+'</small></h2>'+list(chkRows,'');
   h+='<h2>חוזים<small>'+conRows.length+'</small></h2>'+list(conRows,'עוד אין חוזים',6);
   document.getElementById('app').innerHTML=h;
