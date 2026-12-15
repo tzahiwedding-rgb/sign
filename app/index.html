@@ -26,6 +26,7 @@ header .sub{font-size:13px;color:var(--mute)}
 .biz{display:flex;gap:6px;margin:12px 0 4px}.biz button{flex:1;padding:10px;border-radius:22px;border:1px solid var(--line);background:#fff;font:inherit;font-size:14px;color:var(--mute);cursor:pointer}.biz button.on{background:#222;color:#fff;border-color:#222}
 .newstrip{margin:8px 0 6px}.newstrip h2{margin-top:6px}
 .row.mon{cursor:default;background:#f6f3ee;font-weight:600;font-size:13px;padding:7px 14px;color:var(--gold)}
+.qb{display:flex;gap:5px;flex-shrink:0}.qb a{font-size:12px;padding:6px 10px;border-radius:16px;border:1px solid var(--line);color:inherit;text-decoration:none;background:#fff;white-space:nowrap}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 18px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}
 .tile b{display:block;font-size:24px;font-weight:500}
@@ -115,6 +116,9 @@ var HEB_MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יו
 function dayBox(d){return '<div class="date"><b>'+(d?d.getDate():'')+'</b><span>'+(d?'יום '+HEB_DAYS[d.getDay()]:'')+'</span></div>'}
 // items: [{d:Date|null, html:fn(box)}] already sorted; returns rows with month headers
 function byMonth(items){var out=[],last=null;items.forEach(function(it){var k=it.d?it.d.getFullYear()*12+it.d.getMonth():-1;if(k!==last){out.push('<div class="row mon">'+(it.d?HEB_MONTHS[it.d.getMonth()]+' '+it.d.getFullYear():'בלי תאריך')+'</div>');last=k}out.push(it.html(dayBox(it.d)))});return out}
+function dayUrl(d){return d?'https://calendar.google.com/calendar/u/0/r/day/'+d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate():''}
+function sameDay(a,b){return a&&b&&a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate()}
+function qb(pdf,cal){var h='<span class="qb">';if(/^https:/.test(pdf||''))h+='<a href="'+esc(pdf)+'" target="_blank" onclick="event.stopPropagation()">חוזה</a>';if(cal)h+='<a href="'+esc(cal)+'" target="_blank" onclick="event.stopPropagation()">יומן</a>';return h+'</span>'}
 function chrono(a,b){var x=a.d?+a.d:9e15,y=b.d?+b.d:9e15;return x-y}
 function list(rows,empty,limit){
   if(!rows.length)return '<div class="list"><div class="empty">'+empty+'</div></div>';
@@ -204,13 +208,13 @@ function render(d){
     var st=r.status==='אושר לשליחה'?'<span class="tag gold">אישרת</span>':'<span class="tag '+(r.quoteType?'green':'')+'">'+esc(r.quoteType?('נשלחה '+(isSol(r.quoteType)?'SOLËA':'הצעה')):r.status)+'</span>';
     return '<div class="row" onclick="openLead('+i+')">'+box+'<div class="main"><div class="t">'+esc(r.names)+'</div><div class="d">'+esc(r.place)+' · '+esc(r.guests)+' מוזמנים · פנו '+esc(String(r.received).split(' ')[0])+'</div></div>'+st+'<span class="arrow">‹</span></div>'}}}));
 
-  function conRow(r,i,tag){return {d:r.d,html:function(box){return '<div class="row" onclick="openCon('+i+')">'+box+'<div class="main"><div class="t">'+esc(names(r.names))+'</div><div class="d">'+esc(r.place)+(r.total?' · ₪'+Number(r.total).toLocaleString('he-IL'):'')+'</div></div>'+tag+'<span class="arrow">‹</span></div>'}}}
+  function conRow(r,i,tag){return {d:r.d,html:function(box){return '<div class="row" onclick="openCon('+i+')">'+box+'<div class="main"><div class="t">'+esc(names(r.names))+'</div><div class="d">'+esc(r.place)+(r.total?' · ₪'+Number(r.total).toLocaleString('he-IL'):'')+'</div></div>'+tag+qb(r.pdfUrl,(function(){var e=(D.evs||[]).filter(function(e){return sameDay(e.d,r.d)})[0];return e&&/^https:/.test(e.link)?e.link:dayUrl(r.d)})())+'</div>'}}}
   var chkI=[],conI=[];cons.forEach(function(r,i){if(r.status==='לבדוק')chkI.push(conRow(r,i,'<span class="tag red">לבדוק</span>'));else conI.push(conRow(r,i,r.status==='נחתם'?'<span class="tag green">נחתם</span>':'<span class="tag gold">ממתין לחתימה</span>'))});
   var chkRows=byMonth(chkI),conRows=byMonth(conI);
 
   var evRows=byMonth(evs.map(function(e,i){return {d:e.d,html:function(box){
     var n=days(e.d),when=n===0?'היום':n===1?'מחר':'בעוד '+n+' ימים';
-    return '<div class="row" onclick="openEv('+i+')">'+box+'<div class="main"><div class="t">'+esc(e.title)+'</div><div class="d">'+esc(e.place||'')+(e.details?' · '+esc(e.details):'')+'</div></div><span class="tag">'+when+'</span><span class="arrow">‹</span></div>'}}}));
+    return '<div class="row" onclick="openEv('+i+')">'+box+'<div class="main"><div class="t">'+esc(e.title)+'</div><div class="d">'+esc(e.place||'')+(e.details?' · '+esc(e.details):'')+'</div></div><span class="tag">'+when+'</span>'+qb((D.cons.filter(function(c){return sameDay(c.d,e.d)})[0]||{}).pdfUrl,/^https:/.test(e.link||'')?e.link:dayUrl(e.d))+'</div>'}}}));
 
   var h=(strip.length?'<div class="newstrip"><h2>פניות חדשות · לבחור עסק<small>'+strip.length+'</small></h2><div class="todo">'+strip.join('')+'</div></div>':'')+'<div class="biz"><button class="'+(mine?'on':'')+'" onclick="setBiz(\'שלי\')">צחי שמש</button><button class="'+(mine?'':'on')+'" onclick="setBiz(\'סולאה\')">SOLËA</button></div><div class="tiles">'+
     '<div class="tile"><b>'+bizLeads.length+'</b><span>פניות</span></div>'+
