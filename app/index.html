@@ -151,12 +151,12 @@ function doDecide(i,c){
   }).catch(function(){document.getElementById('dec').outerHTML='<div class="ask" id="dec">אין חיבור. נסה שוב.</div>'});
 }
 function openCon(i){
-  var r=D.cons[i],signed=r.status==='נחתם',h='<h3>'+esc(names(r.names))+'</h3><div class="meta">'+(signed?'חוזה חתום':'חוזה ממתין לחתימה')+'</div>';
+  var r=D.cons[i],chk=r.status==='לבדוק',signed=r.status==='נחתם',h='<h3>'+esc(names(r.names))+'</h3><div class="meta">'+(chk?'לבדוק':signed?'חוזה חתום':'חוזה ממתין לחתימה')+'</div>';
   if(signed&&!r.crmDone)h+='<div class="ask"><b>מחכה לאישור שלך:</b> יומן, צלם שני, שורה בטבלה ומייל הכנה. שלחתי לך אותם לאישור בצ׳אט.</div>';
   h+=kv([['תאריך',r.eventDate],['מקום',r.place],['מוזמנים',r.guests],['סכום',r.total?'₪'+Number(r.total).toLocaleString('he-IL'):''],['מייל',r.email],['נשלח',r.created],['נחתם',r.signedAt]]);
   h+='<div class="btns">';
-  if(signed&&/^https:/.test(r.pdfUrl))h+='<a class="btn dark full" href="'+esc(r.pdfUrl)+'" target="_blank">החוזה החתום</a>';
-  if(!signed)h+='<a class="btn dark full" href="https://tzahiwedding-rgb.github.io/sign/?k='+encodeURIComponent(r.id)+'" target="_blank">דף החתימה של הלקוח</a>';
+  if((signed||chk)&&/^https:/.test(r.pdfUrl))h+='<a class="btn dark full" href="'+esc(r.pdfUrl)+'" target="_blank">'+(chk?'החוזה':'החוזה החתום')+'</a>';
+  if(!signed&&!chk)h+='<a class="btn dark full" href="https://tzahiwedding-rgb.github.io/sign/?k='+encodeURIComponent(r.id)+'" target="_blank">דף החתימה של הלקוח</a>';
   if(r.email)h+='<a class="btn full" href="'+esc(gmailFor(r))+'" target="_blank">מיילים איתם</a>';
   h+='</div>';openS(h);
 }
@@ -177,7 +177,7 @@ function render(d){
   D.evs=(d.events||[]).map(function(e){e.d=parseD(e.date);return e}).filter(function(e){return e.d&&days(e.d)>=0}).sort(function(a,b){return a.d-b.d});
   var leads=D.leads,cons=D.cons,evs=D.evs;
   var newLeads=leads.filter(function(r){return r.status==='חדש'||r.status==='טיוטה מוכנה'});
-  var unsigned=cons.filter(function(r){return r.status!=='נחתם'});
+  var unsigned=cons.filter(function(r){return r.status!=='נחתם'&&r.status!=='לבדוק'});
   var in30=evs.filter(function(e){return days(e.d)<=30});
 
   var todo=[];
@@ -188,10 +188,11 @@ function render(d){
     var st=(r.status==='חדש'||r.status==='טיוטה מוכנה')?'<span class="tag red">חדש</span>':r.status==='אושר לשליחה'?'<span class="tag gold">אישרת</span>':'<span class="tag '+(r.quoteType?'green':'')+'">'+esc(r.quoteType?('נשלחה '+r.quoteType):r.status)+'</span>';
     return '<div class="row" onclick="openLead('+i+')">'+dateBox(parseD(r.eventDate))+'<div class="main"><div class="t">'+esc(r.names)+'</div><div class="d">'+esc(r.place)+' · '+esc(r.guests)+' מוזמנים · פנו '+esc(String(r.received).split(' ')[0])+'</div></div>'+st+'<span class="arrow">‹</span></div>'});
 
-  var conRows=cons.map(function(r,i){
+  var chkRows=[];cons.forEach(function(r,i){if(r.status==='לבדוק')chkRows.push('<div class="row" onclick="openCon('+i+')">'+dateBox(parseD(r.eventDate))+'<div class="main"><div class="t">'+esc(names(r.names))+'</div><div class="d">'+esc(r.place)+(r.total?' · ₪'+Number(r.total).toLocaleString('he-IL'):'')+'</div></div><span class="tag red">לבדוק</span><span class="arrow">‹</span></div>')});
+  var conRows=[];cons.forEach(function(r,i){if(r.status==='לבדוק')return;conRows.push((function(){
     var signed=r.status==='נחתם';
     var tag=signed?(r.template==='סולאה'?'<span class="tag gold">SOLËA</span>':'<span class="tag green">נחתם</span>'):'<span class="tag gold">ממתין לחתימה</span>';
-    return '<div class="row" onclick="openCon('+i+')">'+dateBox(parseD(r.eventDate))+'<div class="main"><div class="t">'+esc(names(r.names))+'</div><div class="d">'+esc(r.place)+(r.total?' · ₪'+Number(r.total).toLocaleString('he-IL'):'')+'</div></div>'+tag+'<span class="arrow">‹</span></div>'});
+    return '<div class="row" onclick="openCon('+i+')">'+dateBox(parseD(r.eventDate))+'<div class="main"><div class="t">'+esc(names(r.names))+'</div><div class="d">'+esc(r.place)+(r.total?' · ₪'+Number(r.total).toLocaleString('he-IL'):'')+'</div></div>'+tag+'<span class="arrow">‹</span></div>'})())});
 
   var evRows=evs.map(function(e,i){
     var n=days(e.d),when=n===0?'היום':n===1?'מחר':'בעוד '+n+' ימים';
@@ -206,7 +207,8 @@ function render(d){
   h+='<h2>מחכה לך<small>'+(todo.length?todo.length+' דברים':'')+'</small></h2><div class="todo">'+list(todo,'הכל מטופל ✓')+'</div>';
   h+='<h2>חתונות קרובות</h2>'+list(evRows,'אין חתונות קרובות',8);
   h+='<h2>פניות<small>'+leads.length+'</small></h2>'+list(leadRows,'עוד אין פניות',6);
-  h+='<h2>חוזים<small>'+cons.length+'</small></h2>'+list(conRows,'עוד אין חוזים',6);
+  if(chkRows.length)h+='<h2>לבדוק<small>'+chkRows.length+'</small></h2>'+list(chkRows,'');
+  h+='<h2>חוזים<small>'+conRows.length+'</small></h2>'+list(conRows,'עוד אין חוזים',6);
   document.getElementById('app').innerHTML=h;
   [].forEach.call(document.querySelectorAll('.hid'),function(e){e.style.display='none'});
   document.getElementById('upd').textContent='עודכן '+new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
