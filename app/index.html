@@ -112,7 +112,7 @@ button.ref{background:none;border:1px solid var(--line);border-radius:20px;paddi
   </div>
 </div>
 <script>
-var BUILD='b20261216a';
+var BUILD='b20261216b';
 function checkUpdate(){fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&sessionStorage.getItem('upd')!==m[1]){sessionStorage.setItem('upd',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}
 checkUpdate();document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate()});
 </script>
@@ -345,7 +345,7 @@ function openStats(){document.getElementById('st').classList.add('on');document.
   var cid=lsg('stcid'),sec=lsg('stsec');
   if(!cid||!sec){stMsg('🔒<br><b>הסיכום נעול</b><br>הנעילה היא בזיהוי פנים. אחרי ההגדרה, רק הטלפון הזה יוכל לפתוח את הסיכום.<br><button class="btn goldb" style="margin:16px auto 0;padding:12px 22px" onclick="setupFace()">להגדיר זיהוי פנים</button>');return}
   stMsg('🔒<br>מזהה אותך…');
-  navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:unb64(cid)}],userVerification:'required',timeout:60000}}).then(function(){fetchStats(sec)}).catch(function(){stMsg('🔒<br>הזיהוי לא עבר.<br><button class="btn goldb" style="margin:16px auto 0;padding:12px 22px" onclick="openStats()">לנסות שוב</button>')})}
+  navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:unb64(cid),transports:['internal']}],hints:['client-device'],userVerification:'required',timeout:60000}}).then(function(){fetchStats(sec)}).catch(function(){stMsg('🔒<br>הזיהוי לא עבר.<br><button class="btn goldb" style="margin:16px auto 0;padding:12px 22px" onclick="openStats()">לנסות שוב</button>')})}
 function setupFace(){
   navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'העסק שלי'},user:{id:rnd(16),name:'tzahi',displayName:'צחי שמש'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}}).then(function(c){
     var cid=b64(c.rawId);stMsg('רק רגע…');
