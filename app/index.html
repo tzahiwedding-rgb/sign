@@ -135,7 +135,7 @@ function gmailFor(r){return r.quoteThreadId?'https://mail.google.com/mail/u/0/#a
 function kv(pairs){var h='<div class="kv">';pairs.forEach(function(p){if(p[1])h+='<div><span>'+p[0]+'</span><b>'+esc(p[1])+'</b></div>'});return h+'</div>'}
 function openS(html){document.getElementById('shc').innerHTML=html;document.getElementById('bg').classList.add('on');document.getElementById('sh').classList.add('on')}
 function closeS(){document.getElementById('bg').classList.remove('on');document.getElementById('sh').classList.remove('on')}
-var LEAD_ST={'חדש':'חדש','טיוטה מוכנה':'טיוטה מוכנה','אושר לשליחה':'אישרת, נשלח בבדיקה הקרובה','נשלחה הצעה':'נשלחה הצעה','נשלחה תזכורת':'נשלחה תזכורת'};
+var LEAD_ST={'חדש':'חדש','טיוטה מוכנה':'טיוטה מוכנה','אושר לשליחה':'אישרת, נשלח בבדיקה הקרובה','נשלחה הצעה':'נשלחה הצעה','נשלחה תזכורת':'נשלחה תזכורת','נשלח חוזה':'נשלח חוזה, ממתין לחתימה','חוזה נחתם':'חוזה נחתם'};
 
 function openLead(i){
   var r=D.leads[i],h='<h3>'+esc(r.names)+'</h3><div class="meta">פנייה מ־'+esc(String(r.received).split(' ')[0])+'</div>';
@@ -144,6 +144,11 @@ function openLead(i){
     h+='<div class="btns" id="dec"><button class="btn dark" onclick="askDecide('+i+',\'שלי\')">ההצעה שלי</button><button class="btn goldb" onclick="askDecide('+i+',\'סולאה\')">SOLËA</button></div>';
   }else if(r.status==='אושר לשליחה'){
     h+='<div class="okmsg">אישרת לשלוח את ההצעה של SOLËA. היא בדרך ללקוח.</div>';
+  }else if(r.status==='נשלח חוזה'||r.status==='חוזה נחתם'){
+    var em=String(r.email||'').split(',')[0].trim().toLowerCase(),ci=-1;
+    if(em)D.cons.forEach(function(c,k){if(String(c.email||'').toLowerCase().indexOf(em)>-1)ci=k});
+    h+='<div class="okmsg">'+(r.status==='חוזה נחתם'?'החוזה נחתם ✓':'נשלח חוזה ✓ ממתין לחתימה')+'</div>';
+    if(ci>-1)h+='<div class="btns"><button class="btn dark" onclick="openCon('+ci+')">לחוזה</button></div>';
   }else if(r.status==='נשלחה הצעה'&&r.handledAt){
     h+='<div class="okmsg">ההצעה '+(r.quoteType==='סולאה'?'של SOLËA':'שלך')+' נשלחה ✓ ('+esc(r.handledAt)+')</div>';
   }
@@ -239,7 +244,7 @@ function render(d){
   cons.forEach(function(r,i){if(r.status==='נחתם'&&!r.crmDone)todo.push('<div class="row" onclick="openCon('+i+')"><span class="dot"></span><div class="main"><div class="t">חוזה נחתם: '+esc(names(r.names))+'</div><div class="d">יומן, צלם שני וטבלה מחכים לאישור שלך</div></div><span class="tag red">לאשר</span><span class="arrow">‹</span></div>')});
 
   var leadRows=bizLeads.map(function(r,j){return {d:parseD(r.eventDate),i:j+nOpen,r:r}}).map(function(o){var r=o.r,i=o.i;return (function(box){
-    var st=r.status==='אושר לשליחה'?'<span class="tag gold">אישרת</span>':'<span class="tag '+(r.quoteType?'green':'')+'">'+esc(r.quoteType?('נשלחה '+(isSol(r.quoteType)?'SOLËA':'הצעה')):r.status)+'</span>';
+    var st=r.status==='נשלח חוזה'?'<span class="tag gold">נשלח חוזה</span>':r.status==='חוזה נחתם'?'<span class="tag green">חוזה נחתם</span>':r.status==='אושר לשליחה'?'<span class="tag gold">אישרת</span>':'<span class="tag '+(r.quoteType?'green':'')+'">'+esc(r.quoteType?('נשלחה '+(isSol(r.quoteType)?'SOLËA':'הצעה')):r.status)+'</span>';
     return '<div class="row" onclick="openLead('+i+')">'+box+'<div class="main"><div class="t">'+esc(r.names)+'</div><div class="d">חתונה '+esc(r.eventDate)+' · '+esc(r.place)+' · פנו '+esc(String(r.received).split(' ')[0])+'</div></div>'+st+'<span class="arrow">‹</span></div>'})('<span class="dot"></span>')});
 
   function conRow(r,i,tag){return {d:r.d,html:function(box){return '<div class="row" onclick="openCon('+i+')">'+box+'<div class="main"><div class="t">'+esc(names(r.names))+'</div><div class="d">'+esc(r.place)+(r.total?' · ₪'+Number(r.total).toLocaleString('he-IL'):'')+'</div></div>'+tag+qb(r.pdfUrl,(function(){var e=(D.evs||[]).filter(function(e){return sameDay(e.d,r.d)})[0];return e&&/^https:/.test(e.link)?e.link:dayUrl(r.d)})())+'</div>'}}}
