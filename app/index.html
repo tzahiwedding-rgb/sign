@@ -25,7 +25,7 @@ header h1{font-family:Cinzel,serif;font-weight:500;letter-spacing:3px;font-size:
 header .sub{font-size:13px;color:var(--mute)}
 .biz{display:flex;gap:6px;margin:12px 0 4px}.biz button{flex:1;padding:10px;border-radius:22px;border:1px solid var(--line);background:#fff;font:inherit;font-size:14px;color:var(--mute);cursor:pointer}.biz button.on{background:#222;color:#fff;border-color:#222}
 .newstrip{margin:8px 0 6px}.newstrip h2{margin-top:6px}
-.row.mon{cursor:default;background:#f6f3ee;font-weight:600;font-size:13px;padding:7px 14px;color:var(--gold)}
+.row.mon .mc{font-weight:500;font-size:12px;color:var(--mute);background:#fff;border:1px solid var(--line);border-radius:12px;padding:2px 9px}.row.mon{cursor:default;background:#f6f3ee;font-weight:600;font-size:13px;padding:7px 14px;color:var(--gold)}
 .qb{display:flex;gap:5px;flex-shrink:0}.qb a{font-size:12px;padding:6px 10px;border-radius:16px;border:1px solid var(--line);color:inherit;text-decoration:none;background:#fff;white-space:nowrap}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 18px}
 .tile{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}
@@ -133,7 +133,7 @@ function days(d){var t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/86
 var HEB_MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
 function dayBox(d){return '<div class="date"><b>'+(d?d.getDate():'')+'</b><span>'+(d?'יום '+HEB_DAYS[d.getDay()]:'')+'</span></div>'}
 // items: [{d:Date|null, html:fn(box)}] already sorted; returns rows with month headers
-function byMonth(items){var out=[],last=null;items.forEach(function(it){var k=it.d?it.d.getFullYear()*12+it.d.getMonth():-1;if(k!==last){out.push('<div class="row mon">'+(it.d?HEB_MONTHS[it.d.getMonth()]+' '+it.d.getFullYear():'בלי תאריך')+'</div>');last=k}out.push(it.html(dayBox(it.d)))});return out}
+function byMonth(items){var out=[],last=null,cnt={};items.forEach(function(it){var k=it.d?it.d.getFullYear()*12+it.d.getMonth():-1;cnt[k]=(cnt[k]||0)+1});items.forEach(function(it){var k=it.d?it.d.getFullYear()*12+it.d.getMonth():-1;if(k!==last){out.push('<div class="row mon"><span style="flex:1">'+(it.d?HEB_MONTHS[it.d.getMonth()]+' '+it.d.getFullYear():'בלי תאריך')+'</span><span class="mc">'+cnt[k]+' אירועים</span></div>');last=k}out.push(it.html(dayBox(it.d)))});return out}
 function dayUrl(d){return d?'https://calendar.google.com/calendar/u/0/r/day/'+d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate():''}
 function sameDay(a,b){return a&&b&&a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate()}
 function qb(pdf,cal){var h='<span class="qb">';if(/^https:/.test(pdf||''))h+='<a href="'+esc(pdf)+'" target="_blank" onclick="event.stopPropagation()">חוזה</a>';if(cal)h+='<a href="'+esc(cal)+'" target="_blank" onclick="event.stopPropagation()">יומן</a>';return h+'</span>'}
