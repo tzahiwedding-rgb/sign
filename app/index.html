@@ -112,6 +112,11 @@ button.ref{background:none;border:1px solid var(--line);border-radius:20px;paddi
   </div>
 </div>
 <script>
+var BUILD='b20261216a';
+function checkUpdate(){fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&sessionStorage.getItem('upd')!==m[1]){sessionStorage.setItem('upd',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}
+checkUpdate();document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate()});
+</script>
+<script>
 var API='https://script.google.com/macros/s/AKfycbzkRQ3Pfj7PjJ6b6q36xDgpfZvmjF5CTXAhFWWv8w_GBFBAfb6UzYsD6SfMODVY6VKAQg/exec';
 // private key: comes in the link (#k=...), kept on this phone, never in the code
 var m=location.hash.match(/k=([^&]+)/);
