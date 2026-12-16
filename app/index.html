@@ -175,8 +175,8 @@ function meetPreview(i){
   if(!m.names||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.email)||!m.date||!m.time){document.getElementById('m_err').innerHTML='<div class="ask">חסר תאריך או שעה.</div>';return}
   MT[i]=m;var d=m.date.split('-'),en=/\[English\]/.test(D.leads[i].notes||'');
   var hh=m.time.split(':'),end=('0'+((+hh[0]+1)%24)).slice(-2)+':'+hh[1];
-  var title=en?'Meeting - Tzahi Shemesh Photography | '+m.names:'פגישה - צחי שמש צילום | '+m.names;
-  var h='<h3>זה מה שיוצא</h3><div class="ask"><b>אירוע ביומן שלך:</b><br>'+esc(title)+'<br>'+(+d[2])+'.'+(+d[1])+'.'+d[0]+' · '+esc(m.time)+'–'+end+(m.place?'<br>'+esc(m.place):'')+'<br><br><b>זימון במייל של גוגל יומן יישלח ל:</b><br><span dir="ltr">'+esc(m.email)+'</span><br><span dir="ltr">zak0106@gmail.com</span> (המייל הפרטי שלך)<br><br><b>תיאור בזימון:</b><br>'+(en?'Looking forward to meeting you :)<br>Tzahi 052-690-7169':'מחכה לפגישה :)<br>צחי 052-690-7169')+'</div>';
+  var title=en?'Intro meeting - Wedding photography with Tzahi Shemesh':'פגישת היכרות - צילום חתונה עם צחי שמש';
+  var h='<h3>זה מה שיוצא</h3><div class="ask"><b>אירוע ביומן שלך:</b><br>'+esc(title)+'<br>'+esc(m.names)+'<br>'+(+d[2])+'.'+(+d[1])+'.'+d[0]+' · '+esc(m.time)+'–'+end+(m.place?'<br>'+esc(m.place):'')+'<br><br><b>זימון במייל של גוגל יומן יישלח ל:</b><br><span dir="ltr">'+esc(m.email)+'</span><br><span dir="ltr">zak0106@gmail.com</span> (המייל הפרטי שלך)<br><br><b>תיאור בזימון:</b><br>'+(en?'Looking forward to meeting you :)<br>Tzahi 052-690-7169':'מחכה לפגישה :)<br>צחי 052-690-7169')+'</div>';
   h+='<div id="m_go" class="btns"><button class="btn dark" onclick="doMeet('+i+')">כן, לקבוע ולשלוח זימון</button><button class="btn" onclick="meetForm('+i+')">חזרה לעריכה</button></div>';
   openS(h);
 }
