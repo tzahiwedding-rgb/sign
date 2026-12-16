@@ -160,18 +160,19 @@ var MT={};
 function meetForm(i){
   var r=D.leads[i],m=MT[i]||{names:r.names||'',email:r.email||'',date:'',time:'',place:''};
   var h='<h3>קביעת פגישה</h3><div class="meta">'+esc(r.names)+'</div>';
-  h+='<label class="fld">שמות</label><input class="inp" id="m_names" value="'+esc(m.names)+'">';
-  h+='<label class="fld">מייל לזימון</label><input class="inp" id="m_email" type="email" dir="ltr" value="'+esc(m.email)+'">';
+  var okm=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email||'');
+  h+='<input type="hidden" id="m_names" value="'+esc(r.names||'')+'">';
+  h+=okm?'<input type="hidden" id="m_email" value="'+esc(r.email)+'"><div class="meta" dir="ltr">'+esc(r.email)+'</div>':'<label class="fld">מייל לזימון (לא נמצא בליד)</label><input class="inp" id="m_email" type="email" dir="ltr" value="'+esc(m.email)+'">';
   h+='<label class="fld">תאריך</label><input class="inp" id="m_date" type="date" value="'+esc(m.date)+'">';
   h+='<label class="fld">שעה</label><input class="inp" id="m_time" type="time" value="'+esc(m.time)+'">';
-  h+='<label class="fld">מקום</label><input class="inp" id="m_place" value="'+esc(m.place)+'" placeholder="למשל: זום / בית קפה / כתובת">';
+  h+='<label class="fld">מקום (לא חובה)</label><input class="inp" id="m_place" value="'+esc(m.place)+'" placeholder="למשל: זום / בית קפה / כתובת">';
   h+='<div id="m_err"></div><div class="btns"><button class="btn dark" onclick="meetPreview('+i+')">המשך</button><button class="btn" onclick="openLead('+i+')">ביטול</button></div>';
   openS(h);
 }
 function meetPreview(i){
   var g=function(id){return document.getElementById(id).value.trim()};
   var m={names:g('m_names'),email:g('m_email'),date:g('m_date'),time:g('m_time'),place:g('m_place')};
-  if(!m.names||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.email)||!m.date||!m.time){document.getElementById('m_err').innerHTML='<div class="ask">חסר שם, מייל תקין, תאריך או שעה.</div>';return}
+  if(!m.names||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.email)||!m.date||!m.time){document.getElementById('m_err').innerHTML='<div class="ask">חסר תאריך או שעה.</div>';return}
   MT[i]=m;var d=m.date.split('-'),en=/\[English\]/.test(D.leads[i].notes||'');
   var hh=m.time.split(':'),end=('0'+((+hh[0]+1)%24)).slice(-2)+':'+hh[1];
   var title=en?'Meeting - Tzahi Shemesh Photography | '+m.names:'פגישה - צחי שמש צילום | '+m.names;
