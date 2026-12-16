@@ -268,7 +268,7 @@ function render(d){
   h+='<h2>חתונות קרובות</h2>'+list(evRows,'אין חתונות קרובות',8);
   h+='<h2>לידים<small>'+bizLeads.length+'</small></h2>'+list(leadRows,'עוד אין לידים',6);
   if(chkRows.length)h+='<h2>לבדוק<small>'+chkI.length+'</small></h2>'+list(chkRows,'');
-  h+='<h2>חוזים<small>'+conI.length+'</small></h2>'+list(conRows,'עוד אין חוזים',6);
+  h+='<h2>לקוחות<small>'+conI.length+'</small></h2>'+list(conRows,'עוד אין לקוחות',6);
   document.getElementById('app').innerHTML=h;
   [].forEach.call(document.querySelectorAll('.hid'),function(e){e.style.display='none'});
   document.getElementById('upd').textContent='עודכן '+new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
