@@ -229,7 +229,9 @@ function isSol(x){return /סולאה|sol[eë]a/i.test(x||'')}
 function leadBiz(r){var open=r.status==='חדש'||r.status==='טיוטה מוכנה';if(open)return 'both';return isSol(r.quoteType)?'סולאה':'שלי'}
 function render(d){
   LAST=d;var mine=BIZ!=='סולאה';
-  var allL=(d.leads||[]).filter(function(r){return !isTest(r)&&r.names}).reverse();
+  var signedEm={};(d.contracts||[]).forEach(function(c){if(c.status==='נחתם')String(c.email||'').toLowerCase().split(/[\s,;]+/).forEach(function(e){if(e.indexOf('@')>0)signedEm[e]=1})});
+  function isClient(r){if(r.status==='חוזה נחתם')return true;return String(r.email||'').toLowerCase().split(/[\s,;]+/).some(function(e){return signedEm[e]})}
+  var allL=(d.leads||[]).filter(function(r){return !isTest(r)&&r.names&&!isClient(r)}).reverse();
   var openL=allL.filter(function(r){return leadBiz(r)==='both'});
   D.leads=openL.concat(allL.filter(function(r){var b=leadBiz(r);return b!=='both'&&(b==='סולאה')!==mine}));
   D.cons=(d.contracts||[]).filter(function(r){return !isTest(r)&&r.names&&isSol((r.template||'')+' '+(r.created||''))!==mine}).map(function(r){r.d=parseD(r.eventDate);return r}).sort(chrono);
