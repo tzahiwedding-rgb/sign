@@ -56,6 +56,7 @@ a.row:active{background:#f3efe8}
 .foot img{width:44px;opacity:.85;display:block;margin:0 auto 6px}
 button.ref{background:none;border:1px solid var(--line);border-radius:20px;padding:7px 16px;font:inherit;font-size:13px;color:var(--ink);margin-top:10px}
 .more{display:block;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:11px;font:inherit;font-size:13px;color:var(--gold)}
+.fld{display:block;margin:8px 0 2px;font-size:13px;color:#857c71}.inp{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #d9d2c7;border-radius:12px;font:inherit;font-size:16px;background:#fff}
 .sheetbg{position:fixed;inset:0;background:rgba(30,25,20,.35);display:none;z-index:9}
 .sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:10px 18px calc(24px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .25s;z-index:10;max-width:560px;margin:0 auto}
 .sheet.on{transform:none}.sheetbg.on{display:block}
@@ -150,8 +151,40 @@ function openLead(i){
   h+='<div class="btns">';
   if(r.phone){h+='<a class="btn wa" href="https://wa.me/'+phoneIntl(r.phone)+'" target="_blank">וואטסאפ</a><a class="btn" href="tel:'+esc(r.phone)+'">התקשר</a>'}
   if(r.email)h+='<a class="btn full" href="'+esc(gmailFor(r))+'" target="_blank">'+(r.quoteThreadId?'המייל ששלחנו להם':'מיילים איתם')+'</a>';
+  h+='<button class="btn goldb full" onclick="meetForm('+i+')">'+(r.meeting?'פגישה נוספת':'קביעת פגישה')+'</button>';
   h+='</div>';
+  if(r.meeting)h='<div class="okmsg">פגישה נקבעה: '+esc(r.meeting)+'</div>'+h;
   openS(h);
+}
+var MT={};
+function meetForm(i){
+  var r=D.leads[i],m=MT[i]||{names:r.names||'',email:r.email||'',date:'',time:'',place:''};
+  var h='<h3>קביעת פגישה</h3><div class="meta">'+esc(r.names)+'</div>';
+  h+='<label class="fld">שמות</label><input class="inp" id="m_names" value="'+esc(m.names)+'">';
+  h+='<label class="fld">מייל לזימון</label><input class="inp" id="m_email" type="email" dir="ltr" value="'+esc(m.email)+'">';
+  h+='<label class="fld">תאריך</label><input class="inp" id="m_date" type="date" value="'+esc(m.date)+'">';
+  h+='<label class="fld">שעה</label><input class="inp" id="m_time" type="time" value="'+esc(m.time)+'">';
+  h+='<label class="fld">מקום</label><input class="inp" id="m_place" value="'+esc(m.place)+'" placeholder="למשל: זום / בית קפה / כתובת">';
+  h+='<div id="m_err"></div><div class="btns"><button class="btn dark" onclick="meetPreview('+i+')">המשך</button><button class="btn" onclick="openLead('+i+')">ביטול</button></div>';
+  openS(h);
+}
+function meetPreview(i){
+  var g=function(id){return document.getElementById(id).value.trim()};
+  var m={names:g('m_names'),email:g('m_email'),date:g('m_date'),time:g('m_time'),place:g('m_place')};
+  if(!m.names||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.email)||!m.date||!m.time){document.getElementById('m_err').innerHTML='<div class="ask">חסר שם, מייל תקין, תאריך או שעה.</div>';return}
+  MT[i]=m;var d=m.date.split('-'),en=/\[English\]/.test(D.leads[i].notes||'');
+  var hh=m.time.split(':'),end=('0'+((+hh[0]+1)%24)).slice(-2)+':'+hh[1];
+  var title=en?'Meeting - Tzahi Shemesh Photography | '+m.names:'פגישה - צחי שמש צילום | '+m.names;
+  var h='<h3>זה מה שיוצא</h3><div class="ask"><b>אירוע ביומן שלך:</b><br>'+esc(title)+'<br>'+(+d[2])+'.'+(+d[1])+'.'+d[0]+' · '+esc(m.time)+'–'+end+(m.place?'<br>'+esc(m.place):'')+'<br><br><b>זימון במייל של גוגל יומן יישלח ל:</b><br><span dir="ltr">'+esc(m.email)+'</span><br><span dir="ltr">zak0106@gmail.com</span> (המייל הפרטי שלך)<br><br><b>תיאור בזימון:</b><br>'+(en?'Looking forward to meeting you :)<br>Tzahi 052-690-7169':'מחכה לפגישה :)<br>צחי 052-690-7169')+'</div>';
+  h+='<div id="m_go" class="btns"><button class="btn dark" onclick="doMeet('+i+')">כן, לקבוע ולשלוח זימון</button><button class="btn" onclick="meetForm('+i+')">חזרה לעריכה</button></div>';
+  openS(h);
+}
+function doMeet(i){
+  var m=MT[i];document.getElementById('m_go').outerHTML='<div class="okmsg" id="m_go">קובע…</div>';
+  fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({type:'meeting',k:KEY,leadId:D.leads[i].leadId,names:m.names,email:m.email,date:m.date,time:m.time,place:m.place})}).then(function(r){return r.json()}).then(function(d){
+    if(d.ok){D.leads[i].meeting=d.meeting;delete MT[i];openLead(i);load()}
+    else document.getElementById('m_go').outerHTML='<div class="ask" id="m_go">לא הצלחתי לקבוע. שום דבר לא נשלח. נסה שוב.</div>';
+  }).catch(function(){document.getElementById('m_go').outerHTML='<div class="ask" id="m_go">אין חיבור. שום דבר לא נשלח.</div>'});
 }
 function askDecide(i,c){
   document.getElementById('dec').outerHTML='<div class="ask" id="dec">לשלוח ל'+esc(D.leads[i].names)+' את ההצעה '+(c==='סולאה'?'של <b>SOLËA</b>':'<b>שלך</b>')+'?<div class="btns" style="margin:10px 0 0"><button class="btn dark" onclick="doDecide('+i+',\''+c+'\')">כן, לשלוח</button><button class="btn" onclick="openLead('+i+')">ביטול</button></div></div>';
