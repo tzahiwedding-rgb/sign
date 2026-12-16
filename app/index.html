@@ -76,6 +76,22 @@ button.ref{background:none;border:1px solid var(--line);border-radius:20px;paddi
 .ask b{font-weight:500}
 .okmsg{background:#eef5ee;border:1px solid #cfe2cf;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:14px;color:var(--green)}
 .row{cursor:pointer}
+.stbtn{display:flex;align-items:center;justify-content:space-between;width:100%;margin:-6px 0 6px;padding:14px 16px;border:0;border-radius:14px;background:linear-gradient(135deg,#2b2620,#4a3f31);color:#f3e7d3;font:inherit;font-size:15px;cursor:pointer}.stbtn b{font-family:Cinzel,serif;font-weight:500;letter-spacing:2px;font-size:13px;color:#d9bb88}
+#st{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto;display:none;-webkit-overflow-scrolling:touch}#st.on{display:block}
+.sth{position:sticky;top:0;background:rgba(247,244,239,.96);backdrop-filter:blur(6px);padding:calc(10px + env(safe-area-inset-top)) 16px 8px;z-index:2;border-bottom:1px solid var(--line)}
+.sth .tt{display:flex;align-items:center;justify-content:space-between}.sth h2{margin:0;font-family:Cinzel,serif;font-weight:500;letter-spacing:3px;color:var(--gold);font-size:15px}
+.sth .x{background:none;border:1px solid var(--line);border-radius:20px;padding:6px 14px;font:inherit;font-size:13px;color:var(--ink)}
+.yrs{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px}.yrs button{flex:none;padding:7px 14px;border-radius:20px;border:1px solid var(--line);background:#fff;font:inherit;font-size:13.5px;color:var(--mute)}.yrs button.on{background:var(--gold);border-color:var(--gold);color:#fff}
+.stw{max-width:560px;margin:0 auto;padding:14px 16px calc(40px + env(safe-area-inset-bottom))}
+.hero{background:linear-gradient(135deg,#2b2620 0%,#4a3f31 100%);color:#f3e7d3;border-radius:18px;padding:18px 18px 16px;margin-bottom:12px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;left:-40px;top:-40px;width:160px;height:160px;border-radius:50%;border:1px solid rgba(217,187,136,.25)}
+.hero .l{font-size:12.5px;color:#cdb68f;letter-spacing:.5px}.hero .v{font-size:34px;font-weight:300;margin:2px 0 6px;color:#fff}.hero .s{font-size:13px;color:#d8c6a6}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.kp div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}.kp b{display:block;font-size:22px;font-weight:500;color:var(--ink)}.kp em{display:block;font-style:normal;font-size:11.5px;color:var(--gold);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kp span{font-size:12px;color:var(--mute)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;margin-bottom:12px}.card h4{margin:0 0 12px;font-size:14px;font-weight:500;display:flex;justify-content:space-between}.card h4 small{color:var(--mute);font-weight:300;font-size:12px}
+.hb{display:flex;align-items:center;gap:8px;margin:9px 0;font-size:13px}.hb .n{width:92px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hb .tr{flex:1;height:12px;background:#f3eee6;border-radius:6px;overflow:hidden;display:flex;justify-content:flex-start}.hb .tr i{display:block;height:100%;border-radius:6px}.hb .p{width:64px;flex:none;text-align:left;color:var(--mute);font-size:12px}
+.vb{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:18px}.vb .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}.vb .c i{width:100%;max-width:34px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#d9bb88,#b08d57);position:relative}.vb .c i.fut{background:repeating-linear-gradient(45deg,#e6d6bb 0 5px,#efe4d0 5px 10px)}.vb .c em{font-style:normal;font-size:10.5px;color:var(--ink);margin-bottom:3px;white-space:nowrap}.vb .c span{font-size:11px;color:var(--mute);margin-top:5px}
+.donut{display:flex;align-items:center;gap:16px}.donut svg{flex:none}.lg{flex:1;font-size:13px}.lg div{display:flex;align-items:center;gap:7px;margin:6px 0}.lg i{width:10px;height:10px;border-radius:3px;flex:none}.lg span{margin-right:auto;color:var(--mute);font-size:12px;white-space:nowrap;padding-right:6px}.lg div{line-height:1.3}
+.note{font-size:11.5px;color:var(--mute);text-align:center;margin-top:6px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -86,6 +102,7 @@ button.ref{background:none;border:1px solid var(--line);border-radius:20px;paddi
     <div class="sub" id="sub">מה קורה בעסק</div>
   </header>
   <div id="app"><div class="msg">טוען…</div></div>
+  <div id="st"><div class="sth"><div class="tt"><h2>BUSINESS RECAP</h2><button class="x" onclick="closeStats()">סגירה</button></div><div class="yrs" id="yrs"></div></div><div class="stw" id="stc"><div class="msg">טוען…</div></div></div>
   <div class="sheetbg" id="bg" onclick="closeS()"></div>
   <div class="sheet" id="sh"><div class="grab"></div><div id="shc"></div></div>
   <div class="foot">
@@ -263,7 +280,7 @@ function render(d){
     '<div class="tile" onclick="showTile(\'l\')"><b>'+bizLeads.length+'</b><span>לידים</span></div>'+
     '<div class="tile" onclick="showTile(\'u\')"><b>'+unsigned.length+'</b><span>ממתינים לחתימה</span></div>'+
     '<div class="tile" onclick="showTile(\'s\')"><b>'+cons.filter(function(r){return r.status==='נחתם'}).length+'</b><span>לקוחות</span></div>'+
-    '<div class="tile" onclick="showTile(\'w\')"><b>'+in30.length+'</b><span>חתונות ב-30 יום</span></div></div>';
+    '<div class="tile" onclick="showTile(\'w\')"><b>'+in30.length+'</b><span>חתונות ב-30 יום</span></div></div>'+'<button class="stbtn" onclick="openStats()"><span>הסיכום שלי · כל הנתונים</span><b>RECAP ‹</b></button>';
   h+='<h2>מחכה לך<small>'+(todo.length?todo.length+' דברים':'')+'</small></h2><div class="todo">'+list(todo,'הכל מטופל ✓')+'</div>';
   h+='<h2>חתונות קרובות</h2>'+list(evRows,'אין חתונות קרובות',8);
   h+='<h2>לידים<small>'+bizLeads.length+'</small></h2>'+list(leadRows,'עוד אין לידים',6);
@@ -288,6 +305,67 @@ function load(){
 }
 load();
 document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});
+</script>
+
+<script>
+var ST=null,STY='all';
+var PAL=['#b08d57','#2b2620','#d9bb88','#7d6a4f','#c9b28a','#8f8578','#e6d6bb'];
+function nf(n){return Math.round(n).toLocaleString('he-IL')}
+function money(n){return '₪'+nf(n)}
+function kM(n){return n>=1e6?'₪'+(n/1e6).toFixed(2).replace(/\.?0+$/,'')+'M':n>=1e3?'₪'+Math.round(n/1e3)+'K':'₪'+nf(n)}
+function yes(v){v=String(v||'').trim();if(!v||v==='0')return false;var n=Number(v);return isNaN(n)?true:n>0}
+function openStats(){document.getElementById('st').classList.add('on');document.body.style.overflow='hidden';if(ST)drawStats();else{fetch(API+'?stats='+encodeURIComponent(KEY),{credentials:'omit'}).then(function(r){return r.json()}).then(function(d){if(!d.ok)throw 0;ST=d.rows;drawStats()}).catch(function(){document.getElementById('stc').innerHTML='<div class="msg">לא הצלחתי לטעון את הנתונים.<br><button class="ref" onclick="ST=null;openStats()">לנסות שוב</button></div>'})}}
+function closeStats(){document.getElementById('st').classList.remove('on');document.body.style.overflow=''}
+function setY(y){STY=y;drawStats();document.getElementById('st').scrollTop=0}
+function hbars(items,total,color){var mx=Math.max.apply(null,items.map(function(i){return i[1]}).concat([1]));return items.map(function(it,k){return '<div class="hb"><span class="n">'+esc(it[0])+'</span><span class="tr"><i style="width:'+(it[1]/mx*100)+'%;background:'+(color||'#b08d57')+'"></i></span><span class="p">'+(it[2]!=null?it[2]:nf(it[1]))+(total?' · '+Math.round(it[1]/total*100)+'%':'')+'</span></div>'}).join('')}
+function donut(parts){var tot=parts.reduce(function(a,p){return a+p[1]},0)||1,a=0,R=52,C=2*Math.PI*R,svg='<svg width="128" height="128" viewBox="0 0 128 128"><circle cx="64" cy="64" r="'+R+'" fill="none" stroke="#f3eee6" stroke-width="18"/>';
+  parts.forEach(function(p,i){var l=p[1]/tot*C;if(l>0)svg+='<circle cx="64" cy="64" r="'+R+'" fill="none" stroke="'+PAL[i%PAL.length]+'" stroke-width="18" stroke-dasharray="'+l+' '+(C-l)+'" stroke-dashoffset="'+(-a)+'" transform="rotate(-90 64 64)"/>';a+=l});
+  svg+='<text x="64" y="62" text-anchor="middle" font-size="22" font-family="Heebo" fill="#2b2b2b">'+tot+'</text><text x="64" y="80" text-anchor="middle" font-size="11" font-family="Heebo" fill="#857c71">אירועים</text></svg>';
+  return '<div class="donut">'+svg+'<div class="lg">'+parts.map(function(p,i){return '<div><i style="background:'+PAL[i%PAL.length]+'"></i>'+esc(p[0])+'<span>'+p[1]+' · '+Math.round(p[1]/tot*100)+'%</span></div>'}).join('')+'</div></div>'}
+function vbars(cols){var mx=Math.max.apply(null,cols.map(function(c){return c.v}).concat([1]));return '<div class="vb">'+cols.map(function(c){return '<div class="c"><em>'+c.lab+'</em><i class="'+(c.fut?'fut':'')+'" style="height:'+Math.max(c.v/mx*100,2)+'%"></i><span>'+esc(c.x)+'</span></div>'}).join('')+'</div>'}
+var MON={'ינו':0,'פבר':1,'פבו':1,'מרץ':2,'מרס':2,'אפר':3,'מאי':4,'יונ':5,'יול':6,'אוג':7,'ספט':8,'אוק':9,'נוב':10,'דצמ':11};
+function monIdx(s){var k=String(s||'').trim().slice(0,3);return k in MON?MON[k]:-1}
+var VEN={'maarava':'מערבה','hagivaa':'גבעה','יער חדרה':'יער','גן פקאן':'גן פקאן','קאי ריזורט':'קאי','גלריית לורנס':'לורנס'};
+function isAlb(r){return yes(r.a)}
+function isFilm(r){return yes(r.f)||/פילם|פילים|רול/.test(r.x)}
+function isGift(r){return !yes(r.f)&&/מתנה|פינוק/.test(r.x)}
+function isVid(r){return yes(r.v)||/וידאו/.test(r.x)}
+function drawStats(){
+  var mine=BIZ!=='סולאה',all=(ST||[]).filter(function(r){return (r.b==='סולאה')!==mine});
+  var years=[];all.forEach(function(r){if(years.indexOf(r.y)<0)years.push(r.y)});years.sort();
+  if(STY!=='all'&&years.indexOf(STY)<0)STY='all';
+  document.getElementById('yrs').innerHTML=['all'].concat(years.slice().reverse()).map(function(y){return '<button class="'+(STY===y?'on':'')+'" onclick="setY(\''+y+'\')">'+(y==='all'?'כל השנים':y)+'</button>'}).join('');
+  var R=STY==='all'?all:all.filter(function(r){return r.y===STY});
+  if(!R.length){document.getElementById('stc').innerHTML='<div class="msg">אין עדיין נתונים כאן.</div>';return}
+  var paid=R.filter(function(r){return r.t>0}),sum=paid.reduce(function(a,r){return a+r.t},0),avg=paid.length?sum/paid.length:0;
+  var now=new Date(),cy=String(now.getFullYear());
+  var alb=R.filter(isAlb).length,filmPaid=R.filter(function(r){return isFilm(r)&&!isGift(r)}).length,filmGift=R.filter(function(r){return isFilm(r)&&isGift(r)}).length,vid=R.filter(isVid).length,cpl=R.filter(function(r){return yes(r.z)}).length,par=R.filter(function(r){return /הורים/.test(r.x)}).length;
+  var top=paid.slice().sort(function(a,b){return b.t-a.t})[0];
+  var prices=paid.map(function(r){return r.t}).sort(function(a,b){return a-b}),med=prices.length?prices[Math.floor(prices.length/2)]:0;
+  var h='<div class="hero"><div class="l">סה״כ הכנסות · '+(mine?'צחי שמש':'SOLËA')+' · '+(STY==='all'?(years.length>1?years[0]+' עד '+years[years.length-1]:'שנת '+years[0]):'שנת '+STY)+'</div><div class="v">'+money(sum)+'</div><div class="s">'+R.length+' אירועים · ממוצע '+money(avg)+' לאירוע</div></div>';
+  h+='<div class="kp"><div><b>'+R.length+'</b><span>אירועים</span></div><div><b>'+money(avg)+'</b><span>ממוצע לאירוע</span></div><div><b>'+money(top?top.t:0)+'</b><span>האירוע הכי גבוה</span><em>'+esc(top?top.n+' · '+top.y:'')+'</em></div><div><b>'+money(med)+'</b><span>חציון מחיר</span></div></div>';
+  if(STY==='all'){
+    var cols=years.map(function(y){var rr=all.filter(function(r){return r.y===y}),t=rr.reduce(function(a,r){return a+r.t},0);return {x:y,v:t,lab:kM(t),fut:y>cy,n:rr.length,a:rr.filter(function(r){return r.t>0}).length?t/rr.filter(function(r){return r.t>0}).length:0}});
+    h+='<div class="card"><h4>הכנסות לפי שנה<small>₪</small></h4>'+vbars(cols)+'</div>';
+    h+='<div class="card"><h4>אירועים לפי שנה</h4>'+vbars(cols.map(function(c){return {x:c.x,v:c.n,lab:c.n,fut:c.fut}}))+'</div>';
+    h+='<div class="card"><h4>מחיר ממוצע לאירוע לפי שנה</h4>'+hbars(cols.map(function(c){return [c.x,c.a,money(c.a)]}),0,'#b08d57')+'</div>';
+  }
+  var MO=['ינו','פבר','מרץ','אפר','מאי','יונ','יול','אוג','ספט','אוק','נוב','דצמ'],mc=[0,0,0,0,0,0,0,0,0,0,0,0],mt=mc.slice();
+  R.forEach(function(r){var m=monIdx(r.m);if(m<0){var d=parseD(r.d);m=d?d.getMonth():-1}if(m>=0){mc[m]++;mt[m]+=r.t}});
+  h+='<div class="card"><h4>אירועים לפי חודש'+(STY==='all'?'<small>כל השנים יחד</small>':'')+'</h4>'+vbars(MO.map(function(x,i){return {x:x,v:mc[i],lab:mc[i]||''}}))+'</div>';
+  if(STY!=='all')h+='<div class="card"><h4>הכנסות לפי חודש</h4>'+vbars(MO.map(function(x,i){return {x:x,v:mt[i],lab:mt[i]?kM(mt[i]):''}}))+'</div>';
+  var pk=[['סטילס בלבד',0],['סטילס + אלבום',0],['סטילס + פילם',0],['סטילס + אלבום + פילם',0],['כולל וידאו',0]];
+  R.forEach(function(r){var a=isAlb(r),f=isFilm(r)&&!isGift(r);if(isVid(r))pk[4][1]++;else if(a&&f)pk[3][1]++;else if(f)pk[2][1]++;else if(a)pk[1][1]++;else pk[0][1]++});
+  h+='<div class="card"><h4>פילוג חבילות</h4>'+donut(pk.filter(function(p){return p[1]>0}))+'</div>';
+  h+='<div class="card"><h4>תוספות שנמכרו<small>מתוך '+R.length+'</small></h4>'+hbars([['אלבומים',alb],['פילם בתשלום',filmPaid],['פילם מתנה',filmGift],['אלבומי הורים',par],['וידאו',vid],['צילומי זוגיות',cpl]].filter(function(x){return x[1]>0}),R.length)+'</div>';
+  var bands=[[0,9000,'עד 9K'],[9000,11000,'9K–11K'],[11000,12500,'11K–12.5K'],[12500,14000,'12.5K–14K'],[14000,1e9,'14K+']];
+  h+='<div class="card"><h4>טווחי מחירים</h4>'+hbars(bands.map(function(b){return [b[2],paid.filter(function(r){return r.t>=b[0]&&r.t<b[1]}).length]}),paid.length,'#c9b28a')+'</div>';
+  var vn={},vl={};R.forEach(function(r){var p=String(r.p||'').replace(/[׳'"״]/g,'').replace(/[,\-]/g,' ').replace(/\s+/g,' ').trim();if(!p||/^\d+(\.\d+)?$/.test(p))return;var k=p.toLowerCase().replace(/(^|\s)[הב](?=\S{2})/g,'$1');if(VEN[k])k=VEN[k];vn[k]=(vn[k]||0)+1;vl[k]=vl[k]||{};vl[k][p]=(vl[k][p]||0)+1});
+  var tv=Object.keys(vn).map(function(k){var o=vl[k],best=Object.keys(o).sort(function(a,b){return o[b]-o[a]})[0];return [best,vn[k]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,8);
+  if(tv.length)h+='<div class="card"><h4>המקומות שהכי צילמת בהם</h4>'+hbars(tv,0)+'</div>';
+  if(!mine){var ld={};R.forEach(function(r){if(r.l)ld[r.l]=(ld[r.l]||0)+1});var tl=Object.keys(ld).map(function(k){return [k,ld[k]]});if(tl.length)h+='<div class="card"><h4>צלם מוביל</h4>'+hbars(tl,R.length)+'</div>'}
+  h+='<div class="note">הנתונים מהטבלה המרכזת שלך. '+(years.some(function(y){return y>=cy})?'שנים עתידיות כוללות רק אירועים שכבר סגרת.':'')+'</div>';
+  document.getElementById('stc').innerHTML=h}
 </script>
 </body>
 </html>
