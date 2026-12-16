@@ -152,7 +152,7 @@ function gmailFor(r){return r.quoteThreadId?'https://mail.google.com/mail/u/0/#a
 function kv(pairs){var h='<div class="kv">';pairs.forEach(function(p){if(p[1])h+='<div><span>'+p[0]+'</span><b>'+esc(p[1])+'</b></div>'});return h+'</div>'}
 function openS(html){document.getElementById('shc').innerHTML=html;document.getElementById('bg').classList.add('on');document.getElementById('sh').classList.add('on')}
 function closeS(){document.getElementById('bg').classList.remove('on');document.getElementById('sh').classList.remove('on')}
-var LEAD_ST={'חדש':'חדש','טיוטה מוכנה':'טיוטה מוכנה','אושר לשליחה':'אישרת, נשלח בבדיקה הקרובה','נשלחה הצעה':'נשלחה הצעה','נשלחה תזכורת':'נשלחה תזכורת','נשלח חוזה':'נשלח חוזה, ממתין לחתימה','חוזה נחתם':'חוזה נחתם'};
+var LEAD_ST={'חדש':'חדש','טיוטה מוכנה':'טיוטה מוכנה','אושר לשליחה':'אישרת, נשלח בבדיקה הקרובה','נשלחה הצעה':'נשלחה הצעה','נשלחה תזכורת':'נשלחה תזכורת','נשלח חוזה':'נשלח חוזה, ממתין לחתימה','חוזה נחתם':'חוזה נחתם','לא נסגר':'לא נסגר (נמחק מ"לבדוק")'};
 
 function openLead(i){
   var r=D.leads[i],h='<h3>'+esc(r.names)+'</h3><div class="meta">פנייה מ־'+esc(String(r.received).split(' ')[0])+'</div>';
@@ -232,12 +232,17 @@ function openCon(i){
 }
 function isoD(s){var d=parseD(s);return d?d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2):''}
 function chkAssign(i){var r=D.cons[i];document.getElementById('chkbox').innerHTML='<div class="kv" style="padding:10px 14px"><label class="fld">תאריך האירוע</label><input class="inp" type="date" id="cxd" value="'+isoD(r.eventDate)+'"><label class="fld">שמות הזוג (כלה ואז חתן)</label><input class="inp" id="cxn" value="'+esc(names(r.names))+'"><div class="btns" style="margin:12px 0 2px"><button class="btn dark" onclick="chkSend('+i+',\'assign\')">לשמור</button><button class="btn" onclick="openCon('+i+')">ביטול</button></div><div class="meta" style="margin:6px 0 0">הלקוח יעבור לרשימת הלקוחות. היומן והטבלה המרכזת לא משתנים.</div></div>'}
-function chkDel(i){var r=D.cons[i];document.getElementById('chkbox').innerHTML='<div class="ask">למחוק את <b>'+esc(names(r.names))+'</b> מהרשימה? הקובץ של החוזה נשאר בדרייב, ואפשר להחזיר.<div class="btns" style="margin:10px 0 0"><button class="btn dark" onclick="chkSend('+i+',\'delete\')">כן, למחוק</button><button class="btn" onclick="openCon('+i+')">ביטול</button></div></div>'}
+function chkDel(i){var r=D.cons[i];alertBox('בודק מה יימחק…');
+  fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({type:'checkFix',k:KEY,id:r.id,action:'preview'})}).then(function(x){return x.json()}).then(function(d){
+    if(!d.ok){alertBox('לא הצליח: '+(d.error||''));return}
+    var li=[];if(d.file)li.push('📄 בדרייב (לפח): '+esc(d.file));(d.events||[]).forEach(function(t){li.push('📅 ביומן: '+esc(t))});
+    if(!li.length)li.push('לא נמצא קובץ או אירוע ביומן. רק יוסר מהרשימה.');
+    document.getElementById('chkbox').innerHTML='<div class="ask"><b>למחוק את '+esc(names(r.names))+'?</b><br>יימחק:<br>'+li.join('<br>')+'<br><br>הפרטים יישמרו בלידים עם הסטטוס "לא נסגר". קובץ שנזרק לפח נשאר שם 30 יום.<div class="btns" style="margin:10px 0 0"><button class="btn dark" onclick="chkSend('+i+',\'delete\')">כן, למחוק הכל</button><button class="btn" onclick="openCon('+i+')">ביטול</button></div></div>'}).catch(function(){alertBox('אין חיבור, נסה שוב.')})}
 function chkSend(i,a){var r=D.cons[i],b={type:'checkFix',k:KEY,id:r.id,action:a};
   if(a==='assign'){b.date=document.getElementById('cxd').value;b.names=document.getElementById('cxn').value.replace(/\s+ו(?=\S)/,'|').trim();if(!b.date){alertBox('חסר תאריך.');return}}
   document.getElementById('chkbox').innerHTML='<div class="meta">שומר…</div>';
   fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify(b)}).then(function(x){return x.json()}).then(function(d){
-    if(d.ok){document.getElementById('chkbox').innerHTML='<div class="okmsg">'+(a==='delete'?'נמחק מהרשימה ✓':'שויך ועבר ללקוחות ✓')+'</div>';load()}else alertBox('לא הצליח: '+(d.error||''))}).catch(function(){alertBox('אין חיבור, נסה שוב.')})}
+    if(d.ok){document.getElementById('chkbox').innerHTML='<div class="okmsg">'+(a==='delete'?'נמחק ✓ '+esc((d.gone||[]).join(' · '))+'<br>הפרטים נשמרו בלידים.':'שויך ועבר ללקוחות ✓')+'</div>';load()}else alertBox('לא הצליח: '+(d.error||''))}).catch(function(){alertBox('אין חיבור, נסה שוב.')})}
 function alertBox(t){var e=document.getElementById('chkbox');if(e)e.innerHTML='<div class="ask">'+esc(t)+'</div>'}
 function openEv(i){
   var e=D.evs[i],h='<h3>'+esc(e.title)+'</h3><div class="meta">'+esc(e.d.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</div>';
@@ -273,7 +278,7 @@ function render(d){
   cons.forEach(function(r,i){if(r.status==='נחתם'&&!r.crmDone)todo.push('<div class="row" onclick="openCon('+i+')"><span class="dot"></span><div class="main"><div class="t">חוזה נחתם: '+esc(names(r.names))+'</div><div class="d">יומן, צלם שני וטבלה מחכים לאישור שלך</div></div><span class="tag red">לאשר</span><span class="arrow">‹</span></div>')});
 
   var leadRows=bizLeads.map(function(r,j){return {d:parseD(r.eventDate),i:j+nOpen,r:r}}).map(function(o){var r=o.r,i=o.i;return (function(box){
-    var st=r.status==='נשלח חוזה'?'<span class="tag gold">נשלח חוזה</span>':r.status==='חוזה נחתם'?'<span class="tag green">חוזה נחתם</span>':r.status==='אושר לשליחה'?'<span class="tag gold">אישרת</span>':'<span class="tag '+(r.quoteType?'green':'')+'">'+esc(r.quoteType?('נשלחה '+(isSol(r.quoteType)?'SOLËA':'הצעה')):r.status)+'</span>';
+    var st=r.status==='לא נסגר'?'<span class="tag">לא נסגר</span>':r.status==='נשלח חוזה'?'<span class="tag gold">נשלח חוזה</span>':r.status==='חוזה נחתם'?'<span class="tag green">חוזה נחתם</span>':r.status==='אושר לשליחה'?'<span class="tag gold">אישרת</span>':'<span class="tag '+(r.quoteType?'green':'')+'">'+esc(r.quoteType?('נשלחה '+(isSol(r.quoteType)?'SOLËA':'הצעה')):r.status)+'</span>';
     return '<div class="row" onclick="openLead('+i+')">'+box+'<div class="main"><div class="t">'+esc(r.names)+'</div><div class="d">חתונה '+esc(r.eventDate)+' · '+esc(r.place)+' · פנו '+esc(String(r.received).split(' ')[0])+'</div></div>'+st+'<span class="arrow">‹</span></div>'})('<span class="dot"></span>')});
 
   function conRow(r,i,tag){return {d:r.d,html:function(box){return '<div class="row" onclick="openCon('+i+')">'+box+'<div class="main"><div class="t">'+esc(names(r.names))+'</div><div class="d">'+esc(r.place)+(r.total?' · ₪'+Number(r.total).toLocaleString('he-IL'):'')+'</div></div>'+tag+qb(r.pdfUrl,(function(){var e=(D.evs||[]).filter(function(e){return sameDay(e.d,r.d)})[0];return e&&/^https:/.test(e.link)?e.link:dayUrl(r.d)})())+'</div>'}}}
