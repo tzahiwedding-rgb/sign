@@ -227,8 +227,18 @@ function openCon(i){
   if((signed||chk)&&/^https:/.test(r.pdfUrl))h+='<a class="btn dark full" href="'+esc(r.pdfUrl)+'" target="_blank">'+(chk?'החוזה':'החוזה החתום')+'</a>';
   if(!signed&&!chk)h+='<a class="btn dark full" href="https://tzahiwedding-rgb.github.io/sign/?k='+encodeURIComponent(r.id)+'" target="_blank">דף החתימה של הלקוח</a>';
   if(r.email)h+='<a class="btn full" href="'+esc(gmailFor(r))+'" target="_blank">מיילים איתם</a>';
-  h+='</div>';openS(h);
+  if(chk)h+='<button class="btn goldb" onclick="chkAssign('+i+')">לשייך לתאריך / לקוח</button><button class="btn" style="color:var(--red)" onclick="chkDel('+i+')">למחוק מהרשימה</button>';
+  h+='</div><div id="chkbox"></div>';openS(h);
 }
+function isoD(s){var d=parseD(s);return d?d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2):''}
+function chkAssign(i){var r=D.cons[i];document.getElementById('chkbox').innerHTML='<div class="kv" style="padding:10px 14px"><label class="fld">תאריך האירוע</label><input class="inp" type="date" id="cxd" value="'+isoD(r.eventDate)+'"><label class="fld">שמות הזוג (כלה ואז חתן)</label><input class="inp" id="cxn" value="'+esc(names(r.names))+'"><div class="btns" style="margin:12px 0 2px"><button class="btn dark" onclick="chkSend('+i+',\'assign\')">לשמור</button><button class="btn" onclick="openCon('+i+')">ביטול</button></div><div class="meta" style="margin:6px 0 0">הלקוח יעבור לרשימת הלקוחות. היומן והטבלה המרכזת לא משתנים.</div></div>'}
+function chkDel(i){var r=D.cons[i];document.getElementById('chkbox').innerHTML='<div class="ask">למחוק את <b>'+esc(names(r.names))+'</b> מהרשימה? הקובץ של החוזה נשאר בדרייב, ואפשר להחזיר.<div class="btns" style="margin:10px 0 0"><button class="btn dark" onclick="chkSend('+i+',\'delete\')">כן, למחוק</button><button class="btn" onclick="openCon('+i+')">ביטול</button></div></div>'}
+function chkSend(i,a){var r=D.cons[i],b={type:'checkFix',k:KEY,id:r.id,action:a};
+  if(a==='assign'){b.date=document.getElementById('cxd').value;b.names=document.getElementById('cxn').value.replace(/\s+ו(?=\S)/,'|').trim();if(!b.date){alertBox('חסר תאריך.');return}}
+  document.getElementById('chkbox').innerHTML='<div class="meta">שומר…</div>';
+  fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify(b)}).then(function(x){return x.json()}).then(function(d){
+    if(d.ok){document.getElementById('chkbox').innerHTML='<div class="okmsg">'+(a==='delete'?'נמחק מהרשימה ✓':'שויך ועבר ללקוחות ✓')+'</div>';load()}else alertBox('לא הצליח: '+(d.error||''))}).catch(function(){alertBox('אין חיבור, נסה שוב.')})}
+function alertBox(t){var e=document.getElementById('chkbox');if(e)e.innerHTML='<div class="ask">'+esc(t)+'</div>'}
 function openEv(i){
   var e=D.evs[i],h='<h3>'+esc(e.title)+'</h3><div class="meta">'+esc(e.d.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</div>';
   h+=kv([['מקום',e.place],['עסק',e.business==='סולאה'?'SOLËA':'שלי'],['פרטים',e.details]]);
@@ -251,7 +261,7 @@ function render(d){
   var allL=(d.leads||[]).filter(function(r){return !isTest(r)&&r.names&&!isClient(r)}).reverse();
   var openL=allL.filter(function(r){return leadBiz(r)==='both'});
   D.leads=openL.concat(allL.filter(function(r){var b=leadBiz(r);return b!=='both'&&(b==='סולאה')!==mine}));
-  D.cons=(d.contracts||[]).filter(function(r){return !isTest(r)&&r.names&&isSol((r.template||'')+' '+(r.created||''))!==mine}).map(function(r){r.d=parseD(r.eventDate);return r}).sort(chrono);
+  D.cons=(d.contracts||[]).filter(function(r){return !isTest(r)&&r.names&&r.status!=='נמחק'&&isSol((r.template||'')+' '+(r.created||''))!==mine}).map(function(r){r.d=parseD(r.eventDate);return r}).sort(chrono);
   D.evs=(d.events||[]).map(function(e){e.d=parseD(e.date);return e}).filter(function(e){return e.d&&days(e.d)>=0&&isSol(e.business)!==mine}).sort(function(a,b){return a.d-b.d});
   var leads=D.leads,cons=D.cons,evs=D.evs;
   var nOpen=openL.length,bizLeads=leads.slice(nOpen);
@@ -314,8 +324,26 @@ function nf(n){return Math.round(n).toLocaleString('he-IL')}
 function money(n){return '₪'+nf(n)}
 function kM(n){return n>=1e6?'₪'+(n/1e6).toFixed(2).replace(/\.?0+$/,'')+'M':n>=1e3?'₪'+Math.round(n/1e3)+'K':'₪'+nf(n)}
 function yes(v){v=String(v||'').trim();if(!v||v==='0')return false;var n=Number(v);return isNaN(n)?true:n>0}
-function openStats(){document.getElementById('st').classList.add('on');document.body.style.overflow='hidden';if(ST)drawStats();else{fetch(API+'?stats='+encodeURIComponent(KEY),{credentials:'omit'}).then(function(r){return r.json()}).then(function(d){if(!d.ok)throw 0;ST=d.rows;drawStats()}).catch(function(){document.getElementById('stc').innerHTML='<div class="msg">לא הצלחתי לטעון את הנתונים.<br><button class="ref" onclick="ST=null;openStats()">לנסות שוב</button></div>'})}}
-function closeStats(){document.getElementById('st').classList.remove('on');document.body.style.overflow=''}
+function b64(buf){return btoa(String.fromCharCode.apply(null,new Uint8Array(buf)))}
+function unb64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+function rnd(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return a}
+function lsg(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lss(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function stMsg(h){document.getElementById('yrs').innerHTML='';document.getElementById('stc').innerHTML='<div class="msg">'+h+'</div>'}
+function openStats(){document.getElementById('st').classList.add('on');document.body.style.overflow='hidden';ST=null;
+  if(!window.PublicKeyCredential||!navigator.credentials){stMsg('הטלפון הזה לא תומך בזיהוי פנים, אז הסיכום נשאר נעול.');return}
+  var cid=lsg('stcid'),sec=lsg('stsec');
+  if(!cid||!sec){stMsg('🔒<br><b>הסיכום נעול</b><br>הנעילה היא בזיהוי פנים. אחרי ההגדרה, רק הטלפון הזה יוכל לפתוח את הסיכום.<br><button class="btn goldb" style="margin:16px auto 0;padding:12px 22px" onclick="setupFace()">להגדיר זיהוי פנים</button>');return}
+  stMsg('🔒<br>מזהה אותך…');
+  navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:unb64(cid)}],userVerification:'required',timeout:60000}}).then(function(){fetchStats(sec)}).catch(function(){stMsg('🔒<br>הזיהוי לא עבר.<br><button class="btn goldb" style="margin:16px auto 0;padding:12px 22px" onclick="openStats()">לנסות שוב</button>')})}
+function setupFace(){
+  navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'העסק שלי'},user:{id:rnd(16),name:'tzahi',displayName:'צחי שמש'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}}).then(function(c){
+    var cid=b64(c.rawId);stMsg('רק רגע…');
+    return fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({type:'statsSetup',k:KEY})}).then(function(r){return r.json()}).then(function(d){
+      if(!d.ok){stMsg(d.error==='locked'?'🔒<br>הסיכום כבר נעול לטלפון אחר.':'לא הצליח, נסה שוב.');return}
+      lss('stcid',cid);lss('stsec',d.s);fetchStats(d.s)})}).catch(function(){stMsg('ההגדרה בוטלה.<br><button class="btn goldb" style="margin:16px auto 0;padding:12px 22px" onclick="setupFace()">לנסות שוב</button>')})}
+function fetchStats(sec){stMsg('טוען…');{fetch(API+'?stats='+encodeURIComponent(KEY)+'&s='+encodeURIComponent(sec),{credentials:'omit'}).then(function(r){return r.json()}).then(function(d){if(!d.ok){stMsg(d.error==='locked'||d.error==='setup'?'🔒<br>הטלפון הזה לא מורשה לפתוח את הסיכום.':'לא הצלחתי לטעון את הנתונים.');return}ST=d.rows;drawStats()}).catch(function(){document.getElementById('stc').innerHTML='<div class="msg">לא הצלחתי לטעון את הנתונים.<br><button class="ref" onclick="ST=null;openStats()">לנסות שוב</button></div>'})}}
+function closeStats(){document.getElementById('st').classList.remove('on');document.body.style.overflow='';ST=null;document.getElementById('stc').innerHTML=''}
 function setY(y){STY=y;drawStats();document.getElementById('st').scrollTop=0}
 function hbars(items,total,color){var mx=Math.max.apply(null,items.map(function(i){return i[1]}).concat([1]));return items.map(function(it,k){return '<div class="hb"><span class="n">'+esc(it[0])+'</span><span class="tr"><i style="width:'+(it[1]/mx*100)+'%;background:'+(color||'#b08d57')+'"></i></span><span class="p">'+(it[2]!=null?it[2]:nf(it[1]))+(total?' · '+Math.round(it[1]/total*100)+'%':'')+'</span></div>'}).join('')}
 function donut(parts){var tot=parts.reduce(function(a,p){return a+p[1]},0)||1,a=0,R=52,C=2*Math.PI*R,svg='<svg width="128" height="128" viewBox="0 0 128 128"><circle cx="64" cy="64" r="'+R+'" fill="none" stroke="#f3eee6" stroke-width="18"/>';
