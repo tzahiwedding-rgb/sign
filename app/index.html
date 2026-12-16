@@ -250,7 +250,7 @@ function render(d){
     return '<div class="row" onclick="openLead('+i+')">'+box+'<div class="main"><div class="t">'+esc(r.names)+'</div><div class="d">חתונה '+esc(r.eventDate)+' · '+esc(r.place)+' · פנו '+esc(String(r.received).split(' ')[0])+'</div></div>'+st+'<span class="arrow">‹</span></div>'})('<span class="dot"></span>')});
 
   function conRow(r,i,tag){return {d:r.d,html:function(box){return '<div class="row" onclick="openCon('+i+')">'+box+'<div class="main"><div class="t">'+esc(names(r.names))+'</div><div class="d">'+esc(r.place)+(r.total?' · ₪'+Number(r.total).toLocaleString('he-IL'):'')+'</div></div>'+tag+qb(r.pdfUrl,(function(){var e=(D.evs||[]).filter(function(e){return sameDay(e.d,r.d)})[0];return e&&/^https:/.test(e.link)?e.link:dayUrl(r.d)})())+'</div>'}}}
-  var chkI=[],conI=[];cons.forEach(function(r,i){if(r.status==='לבדוק')chkI.push(conRow(r,i,'<span class="tag red">לבדוק</span>'));else conI.push(conRow(r,i,r.status==='נחתם'?'<span class="tag green">נחתם</span>':'<span class="tag gold">ממתין לחתימה</span>'))});
+  var chkI=[],conI=[];cons.forEach(function(r,i){if(r.status==='לבדוק')chkI.push(conRow(r,i,'<span class="tag red">לבדוק</span>'));else if(r.status==='נחתם')conI.push(conRow(r,i,'<span class="tag green">נחתם</span>'))});
   var chkRows=byMonth(chkI),conRows=byMonth(conI);
   var sigI=[],unsI=[];cons.forEach(function(r,i){if(r.status==='נחתם')sigI.push(conRow(r,i,'<span class="tag green">נחתם</span>'));else if(r.status!=='לבדוק')unsI.push(conRow(r,i,'<span class="tag gold">ממתין לחתימה</span>'))});
 
@@ -258,11 +258,11 @@ function render(d){
     var n=days(e.d),when=n===0?'היום':n===1?'מחר':'בעוד '+n+' ימים';
     return '<div class="row" onclick="openEv('+i+')">'+box+'<div class="main"><div class="t">'+esc(e.title)+'</div><div class="d">'+esc(e.place||'')+(e.details?' · '+esc(e.details):'')+'</div></div><span class="tag">'+when+'</span>'+qb((D.cons.filter(function(c){return sameDay(c.d,e.d)})[0]||{}).pdfUrl,/^https:/.test(e.link||'')?e.link:dayUrl(e.d))+'</div>'}}}));
 
-  TILES={l:['לידים',leadRows,'עוד אין לידים'],u:['ממתינים לחתימה',byMonth(unsI),'אין חוזים שממתינים'],s:['חוזים חתומים',byMonth(sigI),'עוד אין חוזים חתומים'],w:['חתונות ב-30 יום',byMonth(evs.map(function(e,i){return {d:e.d,i:i,e:e}}).filter(function(o){return days(o.d)<=30}).map(function(o){var e=o.e,i=o.i;return {d:e.d,html:function(box){var n=days(e.d);return '<div class="row" onclick="openEv('+i+')">'+box+'<div class="main"><div class="t">'+esc(e.title)+'</div><div class="d">'+esc(e.place||'')+(e.details?' · '+esc(e.details):'')+'</div></div><span class="tag">'+(n===0?'היום':n===1?'מחר':'בעוד '+n+' ימים')+'</span></div>'}}})),'אין חתונות ב-30 הימים הקרובים']};
+  TILES={l:['לידים',leadRows,'עוד אין לידים'],u:['ממתינים לחתימה',byMonth(unsI),'אין חוזים שממתינים'],s:['לקוחות',byMonth(sigI),'עוד אין לקוחות'],w:['חתונות ב-30 יום',byMonth(evs.map(function(e,i){return {d:e.d,i:i,e:e}}).filter(function(o){return days(o.d)<=30}).map(function(o){var e=o.e,i=o.i;return {d:e.d,html:function(box){var n=days(e.d);return '<div class="row" onclick="openEv('+i+')">'+box+'<div class="main"><div class="t">'+esc(e.title)+'</div><div class="d">'+esc(e.place||'')+(e.details?' · '+esc(e.details):'')+'</div></div><span class="tag">'+(n===0?'היום':n===1?'מחר':'בעוד '+n+' ימים')+'</span></div>'}}})),'אין חתונות ב-30 הימים הקרובים']};
   var h=(strip.length?'<div class="newstrip"><h2>לידים חדשים · לבחור עסק<small>'+strip.length+'</small></h2><div class="todo">'+strip.join('')+'</div></div>':'')+'<div class="biz"><button class="'+(mine?'on':'')+'" onclick="setBiz(\'שלי\')">צחי שמש</button><button class="'+(mine?'':'on')+'" onclick="setBiz(\'סולאה\')">SOLËA</button></div><div class="tiles">'+
     '<div class="tile" onclick="showTile(\'l\')"><b>'+bizLeads.length+'</b><span>לידים</span></div>'+
     '<div class="tile" onclick="showTile(\'u\')"><b>'+unsigned.length+'</b><span>ממתינים לחתימה</span></div>'+
-    '<div class="tile" onclick="showTile(\'s\')"><b>'+cons.filter(function(r){return r.status==='נחתם'}).length+'</b><span>חוזים חתומים</span></div>'+
+    '<div class="tile" onclick="showTile(\'s\')"><b>'+cons.filter(function(r){return r.status==='נחתם'}).length+'</b><span>לקוחות</span></div>'+
     '<div class="tile" onclick="showTile(\'w\')"><b>'+in30.length+'</b><span>חתונות ב-30 יום</span></div></div>';
   h+='<h2>מחכה לך<small>'+(todo.length?todo.length+' דברים':'')+'</small></h2><div class="todo">'+list(todo,'הכל מטופל ✓')+'</div>';
   h+='<h2>חתונות קרובות</h2>'+list(evRows,'אין חתונות קרובות',8);
