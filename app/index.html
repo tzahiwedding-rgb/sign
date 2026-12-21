@@ -33,6 +33,7 @@ header .sub{font-size:13px;color:var(--mute)}
 .tile span{font-size:11.5px;color:var(--mute)}
 h2{font-size:15px;font-weight:500;margin:20px 4px 8px;display:flex;justify-content:space-between;align-items:baseline}
 h2 small{font-weight:300;color:var(--mute);font-size:12px}
+#app h2.fh{justify-content:flex-start;align-items:center;cursor:pointer;-webkit-user-select:none;user-select:none}#app h2.fh small{margin-inline-start:auto}.fold{margin-inline-start:auto;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mute);font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;transition:transform .2s}#app h2.fh small+.fold{margin-inline-start:10px}h2.fh.shut .fold{transform:rotate(90deg)}
 .list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .row{display:flex;gap:10px;align-items:center;padding:12px 14px;border-top:1px solid var(--line);color:inherit;text-decoration:none}
 .row:first-child{border-top:0}
@@ -112,7 +113,7 @@ button.ref{background:none;border:1px solid var(--line);border-radius:20px;paddi
   </div>
 </div>
 <script>
-var BUILD='b20261221a';
+var BUILD='b20261221b';
 function checkUpdate(){fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&sessionStorage.getItem('upd')!==m[1]){sessionStorage.setItem('upd',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}
 checkUpdate();document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate()});
 </script>
@@ -151,6 +152,7 @@ function list(rows,empty,limit){
   if(limit&&total>limit)h+='<button class="more" onclick="var l=document.getElementById(\''+id+'\');[].forEach.call(l.querySelectorAll(\'.hid\'),function(e){e.style.display=\'\'});this.remove()">הצג עוד '+(total-limit)+'</button>';
   return h+'</div>'}
 
+function addFolds(){[].forEach.call(document.querySelectorAll('#app h2'),function(h){var nx=h.nextElementSibling;if(!nx)return;var k='fold:'+String(h.firstChild&&h.firstChild.textContent||'').trim();var b=document.createElement('button');b.className='fold';b.setAttribute('aria-label','לפתוח או לסגור');b.textContent='▾';h.appendChild(b);h.classList.add('fh');function set(shut){nx.style.display=shut?'none':'';h.classList.toggle('shut',shut)}set(localStorage.getItem(k)==='1');h.onclick=function(){var shut=!h.classList.contains('shut');try{localStorage.setItem(k,shut?'1':'0')}catch(e){}set(shut)}})}
 var D={leads:[],cons:[],evs:[]};
 function phoneIntl(p){p=String(p||'').replace(/\D/g,'');if(p.indexOf('972')===0)return p;if(p.charAt(0)==='0')return '972'+p.slice(1);return p}
 function gmailFor(r){return r.quoteThreadId?'https://mail.google.com/mail/u/0/#all/'+encodeURIComponent(r.quoteThreadId):'https://mail.google.com/mail/u/0/#search/'+encodeURIComponent(r.email||r.names)}
@@ -307,6 +309,7 @@ function render(d){
   h+='<h2>לקוחות<small>'+conI.length+'</small></h2>'+list(conRows,'עוד אין לקוחות',6);
   h+='<h2>לידים<small>'+bizLeads.length+'</small></h2>'+list(leadRows,'עוד אין לידים',6);
   document.getElementById('app').innerHTML=h;
+  addFolds();
   [].forEach.call(document.querySelectorAll('.hid'),function(e){e.style.display='none'});
   document.getElementById('upd').textContent='עודכן '+new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
 }
