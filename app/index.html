@@ -27,7 +27,7 @@ header .sub{font-size:13px;color:var(--mute)}
 .newstrip{margin:8px 0 6px}.newstrip h2{margin-top:6px}
 .row.mon .mc{font-weight:500;font-size:12px;color:var(--mute);background:#fff;border:1px solid var(--line);border-radius:12px;padding:2px 9px}.row.mon{cursor:default;background:#f6f3ee;font-weight:600;font-size:13px;padding:7px 14px;color:var(--gold)}
 .qb{display:flex;gap:5px;flex-shrink:0}.qb a{font-size:12px;padding:6px 10px;border-radius:16px;border:1px solid var(--line);color:inherit;text-decoration:none;background:#fff;white-space:nowrap}
-.per{display:flex;gap:6px;margin:8px 0 0}.per button{flex:1;padding:7px 4px;border-radius:20px;border:1px solid var(--line);background:#fff;font:inherit;font-size:13px;color:var(--mute);cursor:pointer}.per button.on{background:var(--gold);border-color:var(--gold);color:#fff}.perl{text-align:center;font-size:12.5px;color:var(--mute);margin:8px 0 0}.hero .sp{margin-top:8px;font-size:13.5px;opacity:.9}
+.perb{margin-inline-start:auto;margin-inline-end:8px;padding:4px 11px;border-radius:16px;border:1px solid var(--gold);background:#fff;color:var(--gold);font:inherit;font-size:12.5px;cursor:pointer}.perb.on{background:var(--gold);color:#fff}.perl{text-align:center;font-size:12.5px;color:var(--gold);margin:8px 0 0;cursor:pointer}.pq{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.pq button{padding:11px 4px;border-radius:14px;border:1px solid var(--line);background:#fff;font:inherit;font-size:14px;color:#222}.pq button.on{background:var(--gold);border-color:var(--gold);color:#fff}.pc{display:flex;gap:8px;margin:8px 0}.pc label{flex:1;font-size:12.5px;color:var(--mute)}.pc input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px;border-radius:12px;border:1px solid var(--line);font:inherit;font-size:15px;background:#fff}.hero .sp{margin-top:8px;font-size:13.5px;opacity:.9}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 18px}
 .tile{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}
 .tile b{display:block;font-size:24px;font-weight:500}
@@ -114,7 +114,7 @@ button.ref{background:none;border:1px solid var(--line);border-radius:20px;paddi
   </div>
 </div>
 <script>
-var BUILD='b20261225b';
+var BUILD='b20261225c';
 function checkUpdate(){fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&sessionStorage.getItem('upd')!==m[1]){sessionStorage.setItem('upd',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}
 checkUpdate();document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate()});
 </script>
@@ -266,9 +266,20 @@ function openEv(i){
 var BIZ=(function(){try{return localStorage.getItem('biz')||'שלי'}catch(e){return 'שלי'}})(),LAST=null;
 function setBiz(b){BIZ=b;try{localStorage.setItem('biz',b)}catch(e){}if(LAST)render(LAST);window.scrollTo(0,0)}
 var PER=(function(){try{return localStorage.getItem('per')||'all'}catch(e){return 'all'}})();
-function setPer(p){PER=p;try{localStorage.setItem('per',p)}catch(e){}if(LAST)render(LAST)}
-function perCut(){if(PER==='all')return null;var t=new Date();t.setHours(0,0,0,0);t.setMonth(t.getMonth()-({m1:1,m3:3,y1:12})[PER]);return t}
-function inPer(s){var c=perCut();if(!c)return true;var d=parseD(String(s||'').split(' ')[0]);return !!(d&&d>=c)}
+function setPer(p){PER=p;try{localStorage.setItem('per',p)}catch(e){}closeS();if(LAST)render(LAST)}
+var PQ=[['d1','היום'],['w1','שבוע'],['m1','חודש'],['m3','3 חודשים'],['y1','שנה'],['all','הכל']];
+function perRange(){if(PER==='all')return null;var t=new Date();t.setHours(0,0,0,0);var a;
+  if(a=/^c:([\d-]*):([\d-]*)$/.exec(PER)){var f=a[1]?parseD(a[1]):null,e=a[2]?parseD(a[2]):null;if(e)e=new Date(e.getTime()+864e5-1);return (f||e)?[f,e]:null}
+  if(PER==='d1')return [t,null];if(PER==='w1'){t.setDate(t.getDate()-7);return [t,null]}
+  var m={m1:1,m3:3,y1:12}[PER];if(!m)return null;t.setMonth(t.getMonth()-m);return [t,null]}
+function inPer(s){var r=perRange();if(!r)return true;var d=parseD(String(s||'').split(' ')[0]);return !!(d&&(!r[0]||d>=r[0])&&(!r[1]||d<=r[1]))}
+function dd(iso){var d=parseD(iso);return d?d.getDate()+'.'+(d.getMonth()+1)+'.'+String(d.getFullYear()).slice(2):''}
+function perName(){var a=/^c:([\d-]*):([\d-]*)$/.exec(PER);if(a)return a[1]&&a[2]?dd(a[1])+'–'+dd(a[2]):a[1]?'מ-'+dd(a[1]):'עד '+dd(a[2]);var q=PQ.filter(function(x){return x[0]===PER})[0];return q?q[1]:'הכל'}
+function perLong(){var a=/^c:/.test(PER);if(a)return perName();return {d1:'היום',w1:'שבוע אחרון',m1:'חודש אחרון',m3:'3 חודשים אחרונים',y1:'שנה אחרונה'}[PER]||'הכל'}
+function openPer(){var a=/^c:([\d-]*):([\d-]*)$/.exec(PER)||[0,'',''];
+  openS('<h3>בחירת תקופה</h3><div class="meta">משפיע על הקוביות למעלה ועל רשימת הלידים</div><div class="pq">'+PQ.map(function(q){return '<button class="'+(PER===q[0]?'on':'')+'" onclick="setPer(\''+q[0]+'\')">'+q[1]+'</button>'}).join('')+'</div>'+
+  '<div class="meta" style="margin:14px 0 0">או תקופה משלך</div><div class="pc"><label>מתאריך<input type="date" id="pf" value="'+esc(a[1])+'"></label><label>עד תאריך<input type="date" id="pt" value="'+esc(a[2])+'" placeholder="בלי סוף"></label></div><div class="meta" style="margin:0 2px 10px">אפשר להשאיר "עד תאריך" ריק, ואז זה עד היום ובלי סוף.</div>'+
+  '<button class="btn goldb" style="width:100%;padding:13px" onclick="var f=document.getElementById(\'pf\').value,t=document.getElementById(\'pt\').value;if(f||t)setPer(\'c:\'+f+\':\'+t)">להציג את התקופה</button>')}
 function isSol(x){return /סולאה|sol[eë]a/i.test(x||'')}
 function leadBiz(r){var open=r.status==='חדש'||r.status==='טיוטה מוכנה';if(open)return 'both';return isSol(r.quoteType)?'סולאה':'שלי'}
 function render(d){
@@ -303,9 +314,9 @@ function render(d){
     var n=days(e.d),when=n===0?'היום':n===1?'מחר':'בעוד '+n+' ימים';
     return '<div class="row" onclick="openEv('+i+')">'+box+'<div class="main"><div class="t">'+esc(e.title)+'</div><div class="d">'+esc(e.place||'')+(e.details?' · '+esc(e.details):'')+'</div></div><span class="tag">'+when+'</span>'+qb((D.cons.filter(function(c){return sameDay(c.d,e.d)})[0]||{}).pdfUrl,/^https:/.test(e.link||'')?e.link:dayUrl(e.d))+'</div>'}}}));
 
-  var PN={m1:' · חודש אחרון',m3:' · 3 חודשים',y1:' · שנה אחרונה',all:''}[PER];
+  var PN=PER==='all'?'':' · '+perLong();
   TILES={l:['לידים'+PN,leadRows,'עוד אין לידים'],u:['ממתינים לחתימה'+PN,byMonth(unsI),'אין חוזים שממתינים'],s:['לקוחות'+PN,byMonth(sigI),'עוד אין לקוחות'],w:['חתונות ב-30 יום',byMonth(evs.map(function(e,i){return {d:e.d,i:i,e:e}}).filter(function(o){return days(o.d)<=30}).map(function(o){var e=o.e,i=o.i;return {d:e.d,html:function(box){var n=days(e.d);return '<div class="row" onclick="openEv('+i+')">'+box+'<div class="main"><div class="t">'+esc(e.title)+'</div><div class="d">'+esc(e.place||'')+(e.details?' · '+esc(e.details):'')+'</div></div><span class="tag">'+(n===0?'היום':n===1?'מחר':'בעוד '+n+' ימים')+'</span></div>'}}})),'אין חתונות ב-30 הימים הקרובים']};
-  var h=(strip.length?'<div class="newstrip"><h2>לידים חדשים · לבחור עסק<small>'+strip.length+'</small></h2><div class="todo">'+strip.join('')+'</div></div>':'')+'<div class="biz"><button class="'+(mine?'on':'')+'" onclick="setBiz(\'שלי\')">צחי שמש</button><button class="'+(mine?'':'on')+'" onclick="setBiz(\'סולאה\')">SOLËA</button></div><div class="per">'+[['m1','חודש'],['m3','3 חודשים'],['y1','שנה'],['all','הכל']].map(function(p){return '<button class="'+(PER===p[0]?'on':'')+'" onclick="setPer(\''+p[0]+'\')">'+p[1]+'</button>'}).join('')+'</div>'+(PER!=='all'?'<div class="perl">'+inL.length+' לידים נכנסו · '+inC+' מהם נסגרו</div>':'')+'<div class="tiles">'+
+  var h=(strip.length?'<div class="newstrip"><h2>לידים חדשים · לבחור עסק<small>'+strip.length+'</small></h2><div class="todo">'+strip.join('')+'</div></div>':'')+'<div class="biz"><button class="'+(mine?'on':'')+'" onclick="setBiz(\'שלי\')">צחי שמש</button><button class="'+(mine?'':'on')+'" onclick="setBiz(\'סולאה\')">SOLËA</button></div>'+(PER!=='all'?'<div class="perl" onclick="openPer()">📅 '+esc(perLong())+' · '+inL.length+' לידים נכנסו · '+inC+' מהם נסגרו</div>':'')+'<div class="tiles">'+
     '<div class="tile" onclick="showTile(\'l\')"><b>'+bizLeads.length+'</b><span>לידים</span></div>'+
     '<div class="tile" onclick="showTile(\'u\')"><b>'+unsigned.length+'</b><span>ממתינים לחתימה</span></div>'+
     '<div class="tile" onclick="showTile(\'s\')"><b>'+sigI.length+'</b><span>לקוחות</span></div>'+
@@ -314,7 +325,7 @@ function render(d){
   h+='<h2>חתונות קרובות</h2>'+list(evRows,'אין חתונות קרובות',8);
   if(chkRows.length)h+='<h2>לבדוק<small>'+chkI.length+'</small></h2>'+list(chkRows,'');
   h+='<h2>לקוחות<small>'+conI.length+'</small></h2>'+list(conRows,'עוד אין לקוחות',6);
-  h+='<h2>לידים<small>'+bizLeads.length+'</small></h2>'+list(leadRows,'עוד אין לידים',6);
+  h+='<h2>לידים<button class="perb'+(PER!=='all'?' on':'')+'" onclick="event.stopPropagation();openPer()">📅 '+esc(perName())+' ▾</button><small>'+bizLeads.length+'</small></h2>'+list(leadRows,'עוד אין לידים',6);
   document.getElementById('app').innerHTML=h;
   addFolds();
   [].forEach.call(document.querySelectorAll('.hid'),function(e){e.style.display='none'});
