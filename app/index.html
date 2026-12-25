@@ -114,7 +114,7 @@ button.ref{background:none;border:1px solid var(--line);border-radius:20px;paddi
   </div>
 </div>
 <script>
-var BUILD='b20261225a';
+var BUILD='b20261225b';
 function checkUpdate(){fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&sessionStorage.getItem('upd')!==m[1]){sessionStorage.setItem('upd',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}
 checkUpdate();document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate()});
 </script>
@@ -398,7 +398,7 @@ function drawStats(){setEye();
   var alb=R.filter(isAlb).length,filmPaid=R.filter(function(r){return isFilm(r)&&!isGift(r)}).length,filmGift=R.filter(function(r){return isFilm(r)&&isGift(r)}).length,vid=R.filter(isVid).length,cpl=R.filter(function(r){return yes(r.z)}).length,par=R.filter(function(r){return /הורים/.test(r.x)}).length;
   var top=paid.slice().sort(function(a,b){return b.t-a.t})[0];
   var prices=paid.map(function(r){return r.t}).sort(function(a,b){return a-b}),med=prices.length?prices[Math.floor(prices.length/2)]:0;
-  var h='<div class="hero"><div class="l">סה״כ הכנסות · '+(both?'ביחד':mine?'צחי שמש':'SOLËA')+' · '+(STY==='all'?(years.length>1?years[0]+' עד '+years[years.length-1]:'שנת '+years[0]):'שנת '+STY)+'</div><div class="v">'+money(sum)+'</div><div class="s">'+R.length+' אירועים · ממוצע '+money(avg)+' לאירוע</div>'+(both?(function(){var a=R.filter(function(r){return r.b!=='סולאה'}),b=R.filter(function(r){return r.b==='סולאה'}),sa=a.reduce(function(x,r){return x+r.t},0),sb=b.reduce(function(x,r){return x+r.t},0);return '<div class="s sp">צחי שמש '+money(sa)+' ('+a.length+') · SOLËA '+money(sb)+' ('+b.length+')</div>'})():'')+'</div>';
+  var h='<div class="hero"><div class="l">סה״כ הכנסות · '+(both?'ביחד':mine?'צחי שמש':'SOLËA')+' · '+(STY==='all'?(years.length>1?years[0]+' עד '+years[years.length-1]:'שנת '+years[0]):'שנת '+STY)+'</div><div class="v">'+money(sum)+'</div><div class="s">'+R.length+' אירועים · ממוצע '+money(avg)+' לאירוע</div>'+(both?(function(){var a=R.filter(function(r){return r.b!=='סולאה'}),b=R.filter(function(r){return r.b==='סולאה'}),sa=a.reduce(function(x,r){return x+r.t},0),sb=b.reduce(function(x,r){return x+r.t},0);return '<div class="s sp"><bdi>צחי שמש '+money(sa)+'</bdi> · <bdi>SOLËA '+money(sb)+'</bdi></div>'})():'')+'</div>';
   h+='<div class="kp"><div><b>'+R.length+'</b><span>אירועים</span></div><div><b>'+money(avg)+'</b><span>ממוצע לאירוע</span></div><div><b>'+money(top?top.t:0)+'</b><span>האירוע הכי גבוה</span><em class="nm">'+esc(top?top.n+' · '+top.y:'')+'</em></div><div><b>'+money(med)+'</b><span>חציון מחיר</span></div></div>';
   if(STY==='all'){
     var cols=years.map(function(y){var rr=all.filter(function(r){return r.y===y}),t=rr.reduce(function(a,r){return a+r.t},0);return {x:y,v:t,lab:kM(t),fut:y>cy,n:rr.length,a:rr.filter(function(r){return r.t>0}).length?t/rr.filter(function(r){return r.t>0}).length:0}});
