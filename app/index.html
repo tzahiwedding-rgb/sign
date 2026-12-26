@@ -76,6 +76,9 @@ button.ref{background:none;border:1px solid var(--line);border-radius:20px;paddi
 .btn.full{grid-column:1/-1}
 .ask{background:#fbf3ef;border:1px solid #efd6cc;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:14px;line-height:1.6}
 .ask b{font-weight:500}
+.mbub{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 10px 30px;font-size:14px;line-height:1.5}
+.mbub.me{margin:0 30px 10px 0;background:#f4efe6}
+.mhd{font-size:12px;color:#888;margin-bottom:4px}.mfl{font-size:12px;color:#888;margin-top:6px}
 .okmsg{background:#eef5ee;border:1px solid #cfe2cf;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:14px;color:var(--green)}
 .row{cursor:pointer}
 .stbtn{display:flex;align-items:center;justify-content:space-between;width:100%;margin:-6px 0 6px;padding:14px 16px;border:0;border-radius:14px;background:linear-gradient(135deg,#2b2620,#4a3f31);color:#f3e7d3;font:inherit;font-size:15px;cursor:pointer}.stbtn b{font-family:Cinzel,serif;font-weight:500;letter-spacing:2px;font-size:13px;color:#d9bb88}
@@ -114,7 +117,7 @@ button.ref{background:none;border:1px solid var(--line);border-radius:20px;paddi
   </div>
 </div>
 <script>
-var BUILD='b20261226b';
+var BUILD='b20261226c';
 function checkUpdate(){fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&sessionStorage.getItem('upd')!==m[1]){sessionStorage.setItem('upd',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}
 checkUpdate();document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate()});
 </script>
@@ -160,6 +163,19 @@ var IOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
 function gmailFor(r){return r.quoteThreadId?'https://mail.google.com/mail/u/0/#all/'+encodeURIComponent(r.quoteThreadId):'https://mail.google.com/mail/u/0/#search/'+encodeURIComponent(r.email||r.names)}
 function kv(pairs){var h='<div class="kv">';pairs.forEach(function(p){if(p[1])h+='<div><span>'+p[0]+'</span><b>'+esc(p[1])+'</b></div>'});return h+'</div>'}
 function openS(html){document.getElementById('shc').innerHTML=html;document.getElementById('bg').classList.add('on');document.getElementById('sh').classList.add('on')}
+function mailClean(b){b=String(b||'').replace(/\r/g,'');var c=b.search(/\n\s*\*?TZAHI SHEMESH\*?|\n\s*SOLËA by צחי שמש\s*\n.*solea\.wedding/);if(c>0)b=b.slice(0,c);return b.replace(/\n{3,}/g,'\n\n').trim()}
+function mailView(r,back){
+  var top='<h3>'+esc(names(r.names))+'</h3><div class="meta">המיילים איתם</div>';
+  openS(top+'<div class="meta">טוען…</div>');
+  fetch(API+'?mail='+encodeURIComponent(KEY)+'&t='+encodeURIComponent(r.quoteThreadId||'')+'&q='+encodeURIComponent(r.email||'')).then(function(x){return x.json()}).then(function(d){
+    var h=top;
+    if(!d.ok||!d.msgs||!d.msgs.length)h+='<div class="ask">לא מצאתי מיילים איתם.</div>';
+    else d.msgs.forEach(function(m){var mine=/tzahiwedding@gmail\.com|solea\.wedding@gmail\.com/i.test(m.from);
+      h+='<div class="mbub'+(mine?' me':'')+'"><div class="mhd">'+(mine?'אתה':esc(String(m.from).replace(/<.*>/,'').trim()))+' · '+esc(m.date)+'</div><div class="mbd">'+esc(mailClean(m.body)).replace(/\n/g,'<br>')+'</div>'+(m.files&&m.files.length?'<div class="mfl">📎 '+esc(m.files.join(', '))+'</div>':'')+'</div>'});
+    h+='<div class="btns"><button class="btn" onclick="'+back+'">חזרה</button></div>';
+    openS(h);
+  }).catch(function(){openS(top+'<div class="ask">לא הצלחתי לטעון את המיילים. נסה שוב.</div><div class="btns"><button class="btn" onclick="'+back+'">חזרה</button></div>')});
+}
 function closeS(){document.getElementById('bg').classList.remove('on');document.getElementById('sh').classList.remove('on')}
 var LEAD_ST={'חדש':'חדש','טיוטה מוכנה':'טיוטה מוכנה','אושר לשליחה':'אישרת, נשלח בבדיקה הקרובה','נשלחה הצעה':'נשלחה הצעה','נשלחה תזכורת':'נשלחה תזכורת','נשלח חוזה':'נשלח חוזה, ממתין לחתימה','חוזה נחתם':'חוזה נחתם','לא נסגר':'לא נסגר (נמחק מ"לבדוק")'};
 
@@ -181,7 +197,7 @@ function openLead(i){
   h+=kv([['תאריך',r.eventDate],['מקום',r.place],['מוזמנים',r.guests],['טלפון',r.phone],['מייל',r.email],['מצב',LEAD_ST[r.status]||r.status],['הצעה',r.quoteType],['הערות',String(r.notes||'').replace('[English]','אנגלית')]]);
   h+='<div class="btns">';
   if(r.phone){h+='<a class="btn wa" href="https://wa.me/'+phoneIntl(r.phone)+'" target="_blank">וואטסאפ</a><a class="btn" href="tel:'+esc(r.phone)+'">התקשר</a>'}
-  if(r.email)h+='<a class="btn full" href="'+esc(gmailFor(r))+'" target="_blank">'+(r.quoteThreadId?'המייל ששלחנו להם':'מיילים איתם')+'</a>';
+  if(r.email)h+='<button class="btn full" onclick="mailView(D.leads['+i+'],\'openLead('+i+')\')">המיילים איתם</button>';
   h+='<button class="btn goldb full" onclick="meetForm('+i+')">'+(r.meeting?'פגישה נוספת':'קביעת פגישה')+'</button>';
   h+='</div>';
   if(r.meeting)h='<div class="okmsg">פגישה נקבעה: '+esc(r.meeting)+'</div>'+h;
@@ -235,7 +251,7 @@ function openCon(i){
   h+='<div class="btns">';
   if((signed||chk)&&/^https:/.test(r.pdfUrl))h+='<a class="btn dark full" href="'+esc(r.pdfUrl)+'" target="_blank">'+(chk?'החוזה':'החוזה החתום')+'</a>';
   if(!signed&&!chk)h+='<a class="btn dark full" href="https://tzahiwedding-rgb.github.io/sign/?k='+encodeURIComponent(r.id)+'" target="_blank">דף החתימה של הלקוח</a>';
-  if(r.email)h+='<a class="btn full" href="'+esc(gmailFor(r))+'" target="_blank">מיילים איתם</a>';
+  if(r.email)h+='<button class="btn full" onclick="mailView(D.cons['+i+'],\'openCon('+i+')\')">המיילים איתם</button>';
   if(chk)h+='<button class="btn goldb" onclick="chkAssign('+i+')">לשייך לתאריך / לקוח</button><button class="btn" style="color:var(--red)" onclick="chkDel('+i+')">למחוק מהרשימה</button>';
   h+='</div><div id="chkbox"></div>';openS(h);
 }
