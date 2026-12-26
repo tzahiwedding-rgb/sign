@@ -114,7 +114,7 @@ button.ref{background:none;border:1px solid var(--line);border-radius:20px;paddi
   </div>
 </div>
 <script>
-var BUILD='b20261226a';
+var BUILD='b20261226b';
 function checkUpdate(){fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&sessionStorage.getItem('upd')!==m[1]){sessionStorage.setItem('upd',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}
 checkUpdate();document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate()});
 </script>
@@ -157,7 +157,7 @@ function addFolds(){[].forEach.call(document.querySelectorAll('#app h2'),functio
 var D={leads:[],cons:[],evs:[]};
 function phoneIntl(p){p=String(p||'').replace(/\D/g,'');if(p.indexOf('972')===0)return p;if(p.charAt(0)==='0')return '972'+p.slice(1);return p}
 var IOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
-function gmailFor(r){if(IOS&&r.quoteThreadId)return 'googlegmail:///cv='+encodeURIComponent(r.quoteThreadId)+'/accountId=1/label=all';return r.quoteThreadId?'https://mail.google.com/mail/u/0/#all/'+encodeURIComponent(r.quoteThreadId):'https://mail.google.com/mail/u/0/#search/'+encodeURIComponent(r.email||r.names)}
+function gmailFor(r){return r.quoteThreadId?'https://mail.google.com/mail/u/0/#all/'+encodeURIComponent(r.quoteThreadId):'https://mail.google.com/mail/u/0/#search/'+encodeURIComponent(r.email||r.names)}
 function kv(pairs){var h='<div class="kv">';pairs.forEach(function(p){if(p[1])h+='<div><span>'+p[0]+'</span><b>'+esc(p[1])+'</b></div>'});return h+'</div>'}
 function openS(html){document.getElementById('shc').innerHTML=html;document.getElementById('bg').classList.add('on');document.getElementById('sh').classList.add('on')}
 function closeS(){document.getElementById('bg').classList.remove('on');document.getElementById('sh').classList.remove('on')}
