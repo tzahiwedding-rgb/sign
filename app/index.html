@@ -117,7 +117,7 @@ button.ref{background:none;border:1px solid var(--line);border-radius:20px;paddi
   </div>
 </div>
 <script>
-var BUILD='b20261226c';
+var BUILD='b20261228a';
 function checkUpdate(){fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&sessionStorage.getItem('upd')!==m[1]){sessionStorage.setItem('upd',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}
 checkUpdate();document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate()});
 </script>
@@ -198,6 +198,7 @@ function openLead(i){
   h+='<div class="btns">';
   if(r.phone){h+='<a class="btn wa" href="https://wa.me/'+phoneIntl(r.phone)+'" target="_blank">וואטסאפ</a><a class="btn" href="tel:'+esc(r.phone)+'">התקשר</a>'}
   if(r.email)h+='<button class="btn full" onclick="mailView(D.leads['+i+'],\'openLead('+i+')\')">המיילים איתם</button>';
+  if((r.status==='נשלחה הצעה'&&!r.followUpAt)||r.status==='טסט')h+='<button class="btn dark full" onclick="fuPreview('+i+')">לשלוח פולו-אפ</button>';
   h+='<button class="btn goldb full" onclick="meetForm('+i+')">'+(r.meeting?'פגישה נוספת':'קביעת פגישה')+'</button>';
   h+='</div>';
   if(r.meeting)h='<div class="okmsg">פגישה נקבעה: '+esc(r.meeting)+'</div>'+h;
@@ -233,6 +234,22 @@ function doMeet(i){
     if(d.ok){D.leads[i].meeting=d.meeting;delete MT[i];openLead(i);load()}
     else document.getElementById('m_go').outerHTML='<div class="ask" id="m_go">לא הצלחתי לקבוע. שום דבר לא נשלח. נסה שוב.</div>';
   }).catch(function(){document.getElementById('m_go').outerHTML='<div class="ask" id="m_go">אין חיבור. שום דבר לא נשלח.</div>'});
+}
+function fuPreview(i){
+  openS('<h3>פולו-אפ</h3><div class="okmsg">מכין תצוגה…</div>');
+  fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({type:'followupApp',k:KEY,leadId:D.leads[i].leadId})}).then(function(r){return r.json()}).then(function(d){
+    if(!d.ok){openS('<h3>פולו-אפ</h3><div class="ask">'+(d.error==='done'?'כבר נשלח להם פולו-אפ.':'לא הצלחתי להכין. שום דבר לא נשלח.')+'</div><div class="btns"><button class="btn" onclick="openLead('+i+')">חזרה</button></div>');return}
+    var p=d.preview,h='<h3>זה מה שיוצא</h3><div class="ask"'+(p.en?' dir="ltr" style="text-align:left"':'')+'><b>מ:</b> <span dir="ltr">'+esc(p.from)+'</span><br><b>אל:</b> <span dir="ltr">'+esc(p.to)+'</span><br><b>נושא:</b> '+esc(p.subject)+'<br><br>'+p.lines.map(esc).join('<br>')+'</div>';
+    h+='<div class="meta">נשלח כתשובה באותו שרשור של ההצעה.</div><div id="fu_go" class="btns"><button class="btn dark" onclick="fuSend('+i+')">כן, לשלוח</button><button class="btn" onclick="openLead('+i+')">ביטול</button></div>';
+    openS(h);
+  }).catch(function(){openS('<h3>פולו-אפ</h3><div class="ask">אין חיבור. שום דבר לא נשלח.</div><div class="btns"><button class="btn" onclick="openLead('+i+')">חזרה</button></div>')});
+}
+function fuSend(i){
+  document.getElementById('fu_go').outerHTML='<div class="okmsg" id="fu_go">שולח…</div>';
+  fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({type:'followupApp',k:KEY,leadId:D.leads[i].leadId,action:'send'})}).then(function(r){return r.json()}).then(function(d){
+    if(d.ok){if(D.leads[i].status!=='טסט'){D.leads[i].status='נשלחה תזכורת';D.leads[i].followUpAt=new Date().toLocaleDateString('he-IL')}document.getElementById('fu_go').outerHTML='<div class="okmsg" id="fu_go">הפולו-אפ נשלח ✓</div>';load()}
+    else document.getElementById('fu_go').outerHTML='<div class="ask" id="fu_go">לא הצלחתי לשלוח. שום דבר לא נשלח.</div>';
+  }).catch(function(){document.getElementById('fu_go').outerHTML='<div class="ask" id="fu_go">אין חיבור. לא בטוח אם נשלח, תבדוק במיילים לפני שמנסים שוב.</div>'});
 }
 function askDecide(i,c){
   document.getElementById('dec').outerHTML='<div class="ask" id="dec">לשלוח ל'+esc(D.leads[i].names)+' את ההצעה '+(c==='סולאה'?'של <b>SOLËA</b>':'<b>שלך</b>')+'?<div class="btns" style="margin:10px 0 0"><button class="btn dark" onclick="doDecide('+i+',\''+c+'\')">כן, לשלוח</button><button class="btn" onclick="openLead('+i+')">ביטול</button></div></div>';
