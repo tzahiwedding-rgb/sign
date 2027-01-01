@@ -118,7 +118,7 @@ button.ref{background:none;border:1px solid var(--line);border-radius:20px;paddi
   </div>
 </div>
 <script>
-var BUILD='b20270101d';
+var BUILD='b20270101e';
 function checkUpdate(){fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&sessionStorage.getItem('upd')!==m[1]){sessionStorage.setItem('upd',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}
 checkUpdate();document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate()});
 </script>
@@ -371,7 +371,7 @@ function render(d){
   var chkRows=byMonth(chkI),conRows=byMonth(conI);
   var sigI=[],unsI=[];cons.forEach(function(r,i){if(r.status==='נחתם'){if(inPer(r.signedAt))sigI.push(conRow(r,i,'<span class="tag green">נחתם</span>'))}else if(r.status!=='לבדוק'&&inPer(r.created))unsI.push(conRow(r,i,'<span class="tag gold">ממתין לחתימה</span>'))});
 
-  var NOW=new Date(),M0=NOW.getFullYear()*12+NOW.getMonth(),MMAX=M0; // his request 1.1.2027: one card per month, arrows to move
+  var NOW=new Date(),M0=NOW.getFullYear()*12+NOW.getMonth(),MMAX=NOW.getFullYear()*12+11; // months run at least to December. his request 1.1.2027: one card per month, arrows to move
   evs.forEach(function(e){if(e.d){var k=e.d.getFullYear()*12+e.d.getMonth();if(k>MMAX)MMAX=k}});
   if(EVM<0)EVM=0;if(M0+EVM>MMAX)EVM=MMAX-M0;var CUR=M0+EVM;
   var evRows=byMonth(evs.map(function(e,i){return {d:e.d,i:i,e:e}}).filter(function(o){return o.d&&o.d.getFullYear()*12+o.d.getMonth()===CUR}).map(function(o){var e=o.e,i=o.i;return {d:e.d,html:function(box){
