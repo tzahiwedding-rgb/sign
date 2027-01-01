@@ -28,6 +28,7 @@ header .sub{font-size:13px;color:var(--mute)}
 .row.mon .mc{font-weight:500;font-size:12px;color:var(--mute);background:#fff;border:1px solid var(--line);border-radius:12px;padding:2px 9px}.row.mon{cursor:default;background:#f6f3ee;font-weight:600;font-size:13px;padding:7px 14px;color:var(--gold)}
 .qb{display:flex;gap:5px;flex-shrink:0}.qb a{font-size:12px;padding:6px 10px;border-radius:16px;border:1px solid var(--line);color:inherit;text-decoration:none;background:#fff;white-space:nowrap}
 .perb{margin-inline-start:auto;margin-inline-end:8px;padding:4px 11px;border-radius:16px;border:1px solid var(--gold);background:#fff;color:var(--gold);font:inherit;font-size:12.5px;cursor:pointer}.perb.on{background:var(--gold);color:#fff}.perl{text-align:center;font-size:12.5px;color:var(--gold);margin:8px 0 0;cursor:pointer}.pq{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.pq button{padding:11px 4px;border-radius:14px;border:1px solid var(--line);background:#fff;font:inherit;font-size:14px;color:#222}.pq button.on{background:var(--gold);border-color:var(--gold);color:#fff}.pc{display:flex;gap:8px;margin:8px 0}.pc label{flex:1;font-size:12.5px;color:var(--mute)}.pc input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px;border-radius:12px;border:1px solid var(--line);font:inherit;font-size:15px;background:#fff}.hero .sp{margin-top:8px;font-size:13.5px;opacity:.9}
+.mcard{background:var(--card,#fff);border-radius:14px;overflow:hidden}.mnav{display:flex;align-items:center;justify-content:space-between;padding:10px 8px}.mnav div{text-align:center}.mnav b{display:block;font-size:16px;font-weight:600}.mnav small{opacity:.6;font-size:12px}.mnav button{width:40px;height:40px;border-radius:20px;border:1px solid rgba(0,0,0,.12);background:transparent;font-size:22px;line-height:1;color:inherit}.mnav button:disabled{opacity:.2}.mcard .list{margin:0}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 18px}
 .tile{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}
 .tile b{display:block;font-size:24px;font-weight:500}
@@ -117,7 +118,7 @@ button.ref{background:none;border:1px solid var(--line);border-radius:20px;paddi
   </div>
 </div>
 <script>
-var BUILD='b20270101c';
+var BUILD='b20270101d';
 function checkUpdate(){fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&sessionStorage.getItem('upd')!==m[1]){sessionStorage.setItem('upd',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}
 checkUpdate();document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate()});
 </script>
@@ -321,6 +322,9 @@ function openEv(i){
 }
 
 var BIZ=(function(){try{return localStorage.getItem('biz')||'שלי'}catch(e){return 'שלי'}})(),LAST=null;
+var EVM=0;function evMove(n){EVM+=n;var y=window.scrollY;if(LAST)render(LAST);window.scrollTo(0,y)}
+document.addEventListener('touchstart',function(e){var c=e.target.closest&&e.target.closest('#mcard');window._sx=c?e.touches[0].clientX:null;window._sy=c?e.touches[0].clientY:null},{passive:true});
+document.addEventListener('touchend',function(e){if(window._sx==null)return;var dx=e.changedTouches[0].clientX-window._sx,dy=e.changedTouches[0].clientY-window._sy;window._sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))evMove(dx<0?1:-1)},{passive:true});
 function setBiz(b){BIZ=b;try{localStorage.setItem('biz',b)}catch(e){}if(LAST)render(LAST);window.scrollTo(0,0)}
 var PER=(function(){try{return localStorage.getItem('per')||'all'}catch(e){return 'all'}})();
 function setPer(p){PER=p;try{localStorage.setItem('per',p)}catch(e){}closeS();if(LAST)render(LAST)}
@@ -367,8 +371,10 @@ function render(d){
   var chkRows=byMonth(chkI),conRows=byMonth(conI);
   var sigI=[],unsI=[];cons.forEach(function(r,i){if(r.status==='נחתם'){if(inPer(r.signedAt))sigI.push(conRow(r,i,'<span class="tag green">נחתם</span>'))}else if(r.status!=='לבדוק'&&inPer(r.created))unsI.push(conRow(r,i,'<span class="tag gold">ממתין לחתימה</span>'))});
 
-  var NOW=new Date(); // his rule 1.1.2027: only weddings of the current month
-  var evRows=byMonth(evs.map(function(e,i){return {d:e.d,i:i,e:e}}).filter(function(o){return o.d&&o.d.getFullYear()===NOW.getFullYear()&&o.d.getMonth()===NOW.getMonth()}).map(function(o){var e=o.e,i=o.i;return {d:e.d,html:function(box){
+  var NOW=new Date(),M0=NOW.getFullYear()*12+NOW.getMonth(),MMAX=M0; // his request 1.1.2027: one card per month, arrows to move
+  evs.forEach(function(e){if(e.d){var k=e.d.getFullYear()*12+e.d.getMonth();if(k>MMAX)MMAX=k}});
+  if(EVM<0)EVM=0;if(M0+EVM>MMAX)EVM=MMAX-M0;var CUR=M0+EVM;
+  var evRows=byMonth(evs.map(function(e,i){return {d:e.d,i:i,e:e}}).filter(function(o){return o.d&&o.d.getFullYear()*12+o.d.getMonth()===CUR}).map(function(o){var e=o.e,i=o.i;return {d:e.d,html:function(box){
     var n=days(e.d),when=n===0?'היום':n===1?'מחר':'בעוד '+n+' ימים';
     return '<div class="row" onclick="openEv('+i+')">'+box+'<div class="main"><div class="t">'+esc(e.title)+'</div><div class="d">'+esc(e.place||'')+(e.details?' · '+esc(e.details):'')+'</div></div><span class="tag">'+when+'</span>'+qb((D.cons.filter(function(c){return sameDay(c.d,e.d)})[0]||{}).pdfUrl,/^https:/.test(e.link||'')?e.link:dayUrl(e.d))+'</div>'}}}));
 
@@ -380,7 +386,8 @@ function render(d){
     '<div class="tile" onclick="showTile(\'s\')"><b>'+sigI.length+'</b><span>לקוחות</span></div>'+
     '<div class="tile" onclick="showTile(\'w\')"><b>'+in30.length+'</b><span>חתונות ב-30 יום</span></div></div>'+'<button class="stbtn" onclick="openStats()"><span>הסיכום שלי · כל הנתונים</span><b>RECAP ‹</b></button>';
   h+='<h2>מחכה לך<small>'+(todo.length?todo.length+' דברים':'')+'</small></h2><div class="todo">'+list(todo,'הכל מטופל ✓')+'</div>';
-  h+='<h2>חתונות קרובות</h2>'+list(evRows,'אין עוד חתונות החודש');
+  var evN=evRows.filter(function(r){return r.indexOf('row mon')<0}).length;
+  h+='<h2>חתונות קרובות</h2><div class="mcard" id="mcard"><div class="mnav"><button onclick="evMove(-1)"'+(EVM<=0?' disabled':'')+'>›</button><div><b>'+HEB_MONTHS[CUR%12]+' '+Math.floor(CUR/12)+'</b><small>'+(evN===1?'חתונה 1':evN+' חתונות')+'</small></div><button onclick="evMove(1)"'+(CUR>=MMAX?' disabled':'')+'>‹</button></div>'+list(evRows.filter(function(r){return r.indexOf('row mon')<0}),EVM?'אין חתונות בחודש הזה':'אין עוד חתונות החודש')+'</div>';
   if(chkRows.length)h+='<h2>לבדוק<small>'+chkI.length+'</small></h2>'+list(chkRows,'');
   h+='<h2>לקוחות<small>'+conI.length+'</small></h2>'+list(conRows,'עוד אין לקוחות',6);
   h+='<h2>לידים<button class="perb'+(PER!=='all'?' on':'')+'" onclick="event.stopPropagation();openPer()">📅 '+esc(perName())+' ▾</button><small>'+bizLeads.length+'</small></h2>'+list(leadRows,'עוד אין לידים',6);
