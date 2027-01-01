@@ -28,7 +28,7 @@ header .sub{font-size:13px;color:var(--mute)}
 .row.mon .mc{font-weight:500;font-size:12px;color:var(--mute);background:#fff;border:1px solid var(--line);border-radius:12px;padding:2px 9px}.row.mon{cursor:default;background:#f6f3ee;font-weight:600;font-size:13px;padding:7px 14px;color:var(--gold)}
 .qb{display:flex;gap:5px;flex-shrink:0}.qb a{font-size:12px;padding:6px 10px;border-radius:16px;border:1px solid var(--line);color:inherit;text-decoration:none;background:#fff;white-space:nowrap}
 .perb{margin-inline-start:auto;margin-inline-end:8px;padding:4px 11px;border-radius:16px;border:1px solid var(--gold);background:#fff;color:var(--gold);font:inherit;font-size:12.5px;cursor:pointer}.perb.on{background:var(--gold);color:#fff}.perl{text-align:center;font-size:12.5px;color:var(--gold);margin:8px 0 0;cursor:pointer}.pq{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.pq button{padding:11px 4px;border-radius:14px;border:1px solid var(--line);background:#fff;font:inherit;font-size:14px;color:#222}.pq button.on{background:var(--gold);border-color:var(--gold);color:#fff}.pc{display:flex;gap:8px;margin:8px 0}.pc label{flex:1;font-size:12.5px;color:var(--mute)}.pc input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px;border-radius:12px;border:1px solid var(--line);font:inherit;font-size:15px;background:#fff}.hero .sp{margin-top:8px;font-size:13.5px;opacity:.9}
-.mcard{background:var(--card,#fff);border-radius:14px;overflow:hidden}.mnav{display:flex;align-items:center;justify-content:space-between;padding:10px 8px}.mnav div{text-align:center}.mnav b{display:block;font-size:16px;font-weight:600}.mnav small{opacity:.6;font-size:12px}.mnav button{width:40px;height:40px;border-radius:20px;border:1px solid rgba(0,0,0,.12);background:transparent;font-size:22px;line-height:1;color:inherit}.mnav button:disabled{opacity:.2}.mcard .list{margin:0}
+.mcard{background:var(--card,#fff);border-radius:14px;overflow:hidden}.mnav{display:flex;align-items:center;justify-content:space-between;padding:10px 8px}.mnav div{text-align:center}.mnav b{display:block;font-size:16px;font-weight:600}.mnav small{opacity:.6;font-size:12px}.mnav button{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:20px;border:1px solid rgba(0,0,0,.12);background:transparent;font-size:22px;line-height:1;color:inherit}.mnav button{direction:ltr;unicode-bidi:isolate}.mnav button:disabled{opacity:.2}.mcard .list{margin:0}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 18px}
 .tile{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}
 .tile b{display:block;font-size:24px;font-weight:500}
@@ -82,7 +82,7 @@ button.ref{background:none;border:1px solid var(--line);border-radius:20px;paddi
 .mhd{font-size:12px;color:#888;margin-bottom:4px}.mfl{font-size:12px;color:#888;margin-top:6px}
 .okmsg{background:#eef5ee;border:1px solid #cfe2cf;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:14px;color:var(--green)}
 .row{cursor:pointer}
-.stbtn{display:flex;align-items:center;justify-content:space-between;width:100%;margin:-6px 0 6px;padding:14px 16px;border:0;border-radius:14px;background:linear-gradient(135deg,#2b2620,#4a3f31);color:#f3e7d3;font:inherit;font-size:15px;cursor:pointer}.stbtn b{font-family:Cinzel,serif;font-weight:500;letter-spacing:2px;font-size:13px;color:#d9bb88}
+.stbtn{display:flex;align-items:center;justify-content:space-between;width:100%;margin:-6px 0 6px;padding:14px 16px;border:0;border-radius:14px;background:linear-gradient(135deg,#2b2620,#4a3f31);color:#f3e7d3;font:inherit;font-size:15px;cursor:pointer}.stbtn b{font-family:Cinzel,serif;font-weight:500;letter-spacing:2px;font-size:16px;color:#d9bb88}
 #st{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto;display:none;-webkit-overflow-scrolling:touch}#st.on{display:block}
 .sth{position:sticky;top:0;background:rgba(247,244,239,.96);backdrop-filter:blur(6px);padding:calc(10px + env(safe-area-inset-top)) 16px 8px;z-index:2;border-bottom:1px solid var(--line)}
 .sth .tt{display:flex;align-items:center;justify-content:space-between}.sth h2{margin:0;font-family:Cinzel,serif;font-weight:500;letter-spacing:3px;color:var(--gold);font-size:15px}
@@ -118,7 +118,7 @@ button.ref{background:none;border:1px solid var(--line);border-radius:20px;paddi
   </div>
 </div>
 <script>
-var BUILD='b20270101e';
+var BUILD='b20270101f';
 function checkUpdate(){fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&sessionStorage.getItem('upd')!==m[1]){sessionStorage.setItem('upd',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}
 checkUpdate();document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate()});
 </script>
@@ -387,7 +387,7 @@ function render(d){
     '<div class="tile" onclick="showTile(\'w\')"><b>'+in30.length+'</b><span>חתונות ב-30 יום</span></div></div>'+'<button class="stbtn" onclick="openStats()"><span>הסיכום שלי · כל הנתונים</span><b>RECAP ‹</b></button>';
   h+='<h2>מחכה לך<small>'+(todo.length?todo.length+' דברים':'')+'</small></h2><div class="todo">'+list(todo,'הכל מטופל ✓')+'</div>';
   var evN=evRows.filter(function(r){return r.indexOf('row mon')<0}).length;
-  h+='<h2>חתונות קרובות</h2><div class="mcard" id="mcard"><div class="mnav"><button onclick="evMove(-1)"'+(EVM<=0?' disabled':'')+'>›</button><div><b>'+HEB_MONTHS[CUR%12]+' '+Math.floor(CUR/12)+'</b><small>'+(evN===1?'חתונה 1':evN+' חתונות')+'</small></div><button onclick="evMove(1)"'+(CUR>=MMAX?' disabled':'')+'>‹</button></div>'+list(evRows.filter(function(r){return r.indexOf('row mon')<0}),EVM?'אין חתונות בחודש הזה':'אין עוד חתונות החודש')+'</div>';
+  h+='<h2>חתונות קרובות</h2><div class="mcard" id="mcard"><div class="mnav"><button onclick="evMove(-1)"'+(EVM<=0?' disabled':'')+'><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><div><b>'+HEB_MONTHS[CUR%12]+' '+Math.floor(CUR/12)+'</b><small>'+(evN===1?'חתונה 1':evN+' חתונות')+'</small></div><button onclick="evMove(1)"'+(CUR>=MMAX?' disabled':'')+'><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>'+list(evRows.filter(function(r){return r.indexOf('row mon')<0}),EVM?'אין חתונות בחודש הזה':'אין עוד חתונות החודש')+'</div>';
   if(chkRows.length)h+='<h2>לבדוק<small>'+chkI.length+'</small></h2>'+list(chkRows,'');
   h+='<h2>לקוחות<small>'+conI.length+'</small></h2>'+list(conRows,'עוד אין לקוחות',6);
   h+='<h2>לידים<button class="perb'+(PER!=='all'?' on':'')+'" onclick="event.stopPropagation();openPer()">📅 '+esc(perName())+' ▾</button><small>'+bizLeads.length+'</small></h2>'+list(leadRows,'עוד אין לידים',6);
