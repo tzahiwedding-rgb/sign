@@ -117,7 +117,7 @@ button.ref{background:none;border:1px solid var(--line);border-radius:20px;paddi
   </div>
 </div>
 <script>
-var BUILD='b20261228a';
+var BUILD='b20270101a';
 function checkUpdate(){fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&sessionStorage.getItem('upd')!==m[1]){sessionStorage.setItem('upd',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}
 checkUpdate();document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate()});
 </script>
@@ -221,14 +221,9 @@ function meetText(m,sol,en){
   var d=m.date.split('-'),dt=new Date(+d[0],+d[1]-1,+d[2]),ds=(+d[2])+'.'+(+d[1])+'.'+d[0],h=new Date().getHours(),eve=(h>=18||h<5);
   var HE=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'],EN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   var L=[],title;
-  if(en){
-    title=sol?'Intro meeting · Wedding photography SOLËA by Tzahi Shemesh · '+m.names:'Intro meeting with Tzahi Shemesh · '+m.names;
-    L.push('Hi '+m.names+',');
-    if(sol){L.push('So glad you chose to meet!');L.push('Your meeting with Adi, our lead photographer, is on '+EN[dt.getDay()]+', '+ds+', at '+m.time+'.')}
-    else L.push("Looking forward to meeting you on "+EN[dt.getDay()]+', '+ds+', at '+m.time+'.');
-    if(m.place)L.push(m.place);
-    L.push("If anything changes, please let us know.");L.push("I'm happy to help with anything on WhatsApp.");
-    L.push(eve?'Have a wonderful evening!':'Have a wonderful day!');L.push('Tzahi');
+  if(en){ // old EN text until he approves the new one (same as server)
+    title=sol?'Intro meeting - Wedding photography SOLËA':'Intro meeting - Wedding photography with Tzahi Shemesh';
+    L.push('Looking forward to meeting you :)');L.push('Tzahi 052-690-7169');
   }else{
     title=sol?'פגישת היכרות · צילום חתונה SOLËA מאת צחי שמש · '+m.names:'פגישת היכרות עם צחי שמש · '+m.names;
     L.push('היי '+m.names+',');
