@@ -117,7 +117,7 @@ button.ref{background:none;border:1px solid var(--line);border-radius:20px;paddi
   </div>
 </div>
 <script>
-var BUILD='b20270101b';
+var BUILD='b20270101c';
 function checkUpdate(){fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&sessionStorage.getItem('upd')!==m[1]){sessionStorage.setItem('upd',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}
 checkUpdate();document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate()});
 </script>
@@ -367,7 +367,8 @@ function render(d){
   var chkRows=byMonth(chkI),conRows=byMonth(conI);
   var sigI=[],unsI=[];cons.forEach(function(r,i){if(r.status==='נחתם'){if(inPer(r.signedAt))sigI.push(conRow(r,i,'<span class="tag green">נחתם</span>'))}else if(r.status!=='לבדוק'&&inPer(r.created))unsI.push(conRow(r,i,'<span class="tag gold">ממתין לחתימה</span>'))});
 
-  var evRows=byMonth(evs.map(function(e,i){return {d:e.d,html:function(box){
+  var NOW=new Date(); // his rule 1.1.2027: only weddings of the current month
+  var evRows=byMonth(evs.map(function(e,i){return {d:e.d,i:i,e:e}}).filter(function(o){return o.d&&o.d.getFullYear()===NOW.getFullYear()&&o.d.getMonth()===NOW.getMonth()}).map(function(o){var e=o.e,i=o.i;return {d:e.d,html:function(box){
     var n=days(e.d),when=n===0?'היום':n===1?'מחר':'בעוד '+n+' ימים';
     return '<div class="row" onclick="openEv('+i+')">'+box+'<div class="main"><div class="t">'+esc(e.title)+'</div><div class="d">'+esc(e.place||'')+(e.details?' · '+esc(e.details):'')+'</div></div><span class="tag">'+when+'</span>'+qb((D.cons.filter(function(c){return sameDay(c.d,e.d)})[0]||{}).pdfUrl,/^https:/.test(e.link||'')?e.link:dayUrl(e.d))+'</div>'}}}));
 
@@ -379,7 +380,7 @@ function render(d){
     '<div class="tile" onclick="showTile(\'s\')"><b>'+sigI.length+'</b><span>לקוחות</span></div>'+
     '<div class="tile" onclick="showTile(\'w\')"><b>'+in30.length+'</b><span>חתונות ב-30 יום</span></div></div>'+'<button class="stbtn" onclick="openStats()"><span>הסיכום שלי · כל הנתונים</span><b>RECAP ‹</b></button>';
   h+='<h2>מחכה לך<small>'+(todo.length?todo.length+' דברים':'')+'</small></h2><div class="todo">'+list(todo,'הכל מטופל ✓')+'</div>';
-  h+='<h2>חתונות קרובות</h2>'+list(evRows,'אין חתונות קרובות',8);
+  h+='<h2>חתונות קרובות</h2>'+list(evRows,'אין עוד חתונות החודש');
   if(chkRows.length)h+='<h2>לבדוק<small>'+chkI.length+'</small></h2>'+list(chkRows,'');
   h+='<h2>לקוחות<small>'+conI.length+'</small></h2>'+list(conRows,'עוד אין לקוחות',6);
   h+='<h2>לידים<button class="perb'+(PER!=='all'?' on':'')+'" onclick="event.stopPropagation();openPer()">📅 '+esc(perName())+' ▾</button><small>'+bizLeads.length+'</small></h2>'+list(leadRows,'עוד אין לידים',6);
